@@ -5,7 +5,7 @@
 ![skill](https://img.shields.io/badge/Agent_Skill-SKILL.md-blue)
 ![agents](https://img.shields.io/badge/works_with-Claude_Code_%7C_Codex_%7C_Gemini_%7C_Copilot_%7C_OpenCode-lightgrey)
 
-Security review for AI coding agents. Sentinel checks each change against 18 questions, flags risky lines, reads git history to find what broke, and looks at your domain from outside. It is read-only: it points at problems and leaves the fixes to you.
+Security review for AI coding agents. Sentinel checks each change against 22 questions, flags risky lines, reads git history to find what broke, and looks at your domain from outside. It is read-only: it points at problems and leaves the fixes to you.
 
 Site: https://osjerome.github.io/sentinel/
 
@@ -13,7 +13,7 @@ Site: https://osjerome.github.io/sentinel/
 
 | Action | Does |
 | --- | --- |
-| `sentinel:spot` | Spot problems in a change (18-question check) |
+| `sentinel:spot` | Spot problems in a change (22-question check) |
 | `sentinel:sweep` | Sweep one area |
 | `sentinel:watch` | Re-check known open holes |
 | `sentinel:scout` | Look at a domain you own from outside |
@@ -28,7 +28,7 @@ In Claude Code they are slash commands (`/sentinel:spot`). In other agents, ask 
 
 | Mode | What it does |
 | --- | --- |
-| Check a change | Runs 18 questions against a diff or PR. Every question ends as ok, finding or not checked. |
+| Check a change | Runs 22 questions against a diff or PR. Every question ends as ok, finding or not checked. |
 | Sweep an area | Follows one area from input to effect, then lists what it did not read. |
 | Open items | Re-checks known holes against today's code. A closed PR doesn't count as fixed. |
 | Outside view | `outside.sh` checks a domain you own: DNS, SPF and DMARC, certificate-log subdomains, dangling CNAMEs, TLS expiry, security headers, leftover debug paths. Findings ranked high, medium, low. |
@@ -63,7 +63,7 @@ Add `.claude/security-assurance/project.md` (see `example/project.md`): known-is
 
 | Test | What it proves |
 | --- | --- |
-| `tests/run_cases.sh` | 128 risky and safe lines across infra, roles, auth, tokens, AI prompts, HTML and forms. Every risky line is flagged in its own area, every safe line nowhere. |
+| `tests/run_cases.sh` | 159 risky and safe lines across infra, roles, auth, tokens, AI prompts, HTML and forms. Every risky line is flagged in its own area, every safe line nowhere. |
 | `tests/sql_patterns.sh` | SQL built from strings in PHP, Node and Python is flagged; bound parameters are not. |
 | `tests/outside_headers.sh` | The outside check's header findings and counts. |
 | `tests/outside_guard.sh` | The outside check refuses domains not listed exactly (a listed subdomain does not authorize its parent) and names that could be read as options. |

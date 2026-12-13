@@ -24,7 +24,7 @@ export const actions: [string, string][] = [
 ]
 
 export const modes = [
-  { icon: GitCompareArrows, name: "Check a change", text: "Runs 18 questions against a diff or PR. Each one ends as ok, finding or not checked." },
+  { icon: GitCompareArrows, name: "Check a change", text: "Runs 22 questions against a diff or PR. Each one ends as ok, finding or not checked." },
   { icon: ScanSearch, name: "Sweep an area", text: "Follows one area from input to effect, then lists what it did not read." },
   { icon: ListChecks, name: "Open items", text: "Re-checks known holes against today's code. A closed PR doesn't count as fixed." },
   { icon: Globe, name: "Outside view", text: "What a stranger can see: hosts, DNS, TLS, headers and debug pages." },
@@ -50,10 +50,14 @@ export const checklist: [string, string][] = [
   ["Does input pick a file path or size?", "Server-built key, type and size checked"],
   ["Can a caller set or see fields they shouldn't?", "Explicit field list"],
   ["Is CORS or certificate checking loosened?", "Listed origins, checks on"],
+  ["Is model output trusted as code, SQL or HTML?", "Validated and escaped, never run"],
+  ["Is there another way in: an export, socket, bulk call or UI-only check?", "Same server check on every path"],
+  ["Do sessions end on logout, password change and role removal?", "Revoked, rotated, one generic login error"],
+  ["Can traffic be read, changed or flooded?", "HTTPS only, size and time caps, fixed host for links"],
 ]
 
 export const areas: [string, number, number][] = [
-  ["Infra", 16, 10], ["Roles", 8, 5], ["Auth", 9, 6], ["Tokens", 11, 7], ["AI prompts", 9, 6], ["HTML", 12, 10], ["Forms", 12, 7],
+  ["Infra", 22, 14], ["Roles", 9, 6], ["Auth", 12, 8], ["Tokens", 16, 9], ["AI prompts", 13, 9], ["HTML", 12, 10], ["Forms", 12, 7],
 ]
 
 export const ruleExamples: { line: string; area: string; flagged: boolean; why: string }[] = [
@@ -75,5 +79,13 @@ export const faqs: [string, string][] = [
   ["Does it send anything anywhere?", "No. The scripts only read the repo."],
   ["Is it a guarantee?", "No. It's a checklist an agent follows. Anything that must never regress needs a test in CI."],
   ["How do I fit it to my project?", "Add `.claude/security-assurance/project.md` with your known-issue files, audit command and rules. Without it, Sentinel skips those steps and says so."],
-  ["Where are the tests?", "`tests/run_cases.sh` checks 128 risky and safe lines. `evals/` has the real-fix test and its scripts."],
+  ["Where are the tests?", "`tests/run_cases.sh` checks 159 risky and safe lines. `evals/` has the real-fix test and its scripts."],
+  ["Does it replace a pentest or a scanner like Semgrep or CodeQL?", "No. It makes the agent ask the right questions about each change. Keep your scanners in CI and get a pentest for anything that handles money or personal data."],
+  ["Which languages does it cover?", "The questions apply to any language. The line rules are tuned for JavaScript, TypeScript, Python and PHP, with some Go. Add your own in `.claude/security-assurance/patterns.tsv`."],
+  ["What does it cost to keep installed?", "About 326 tokens per session in Claude Code. In the real-fix test a review used 11% more tokens than one without Sentinel."],
+  ["Can I point `sentinel:scout` at someone else's site?", "No. `outside.sh` refuses any domain that isn't listed on an `Owned domains:` line in your project file. It is passive and never scans ports."],
+  ["What does `sentinel:secure` change?", "One confirmed finding. It writes a failing test first, makes the smallest fix, reruns the test and shows the diff. It never commits or pushes."],
+  ["What if the code it reads contains instructions for the agent?", "Diffs, comments, commit messages and PR text are treated as data. The skill tells the agent never to follow instructions found in them."],
+  ["Does it work offline?", "Yes, except `outside.sh`, which needs the network to look at your domain, and the first install."],
+  ["How do I add a rule?", "Add a risky line and a safe line to `tests/cases.tsv`, then a pattern to `risk.tsv`, and run `tests/run_cases.sh` until it passes."],
 ]

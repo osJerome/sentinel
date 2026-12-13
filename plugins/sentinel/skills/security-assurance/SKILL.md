@@ -62,11 +62,11 @@ Built from the [OWASP API Top 10](https://github.com/OWASP/API-Security) and [An
 | 3 | Is a user id, sender or role taken from the request? | Bound to the authenticated caller |
 | 4 | Does a live event carry content on a public channel? | Private channel, ids only |
 | 5 | Is text from a person or a model drawn as HTML or a link? Are browser headers weakened? | Shared sanitizer; https links only; CSP and frame headers kept |
-| 6 | Can a secret, token, message body or email reach a log or error report? | Ids and field names only |
+| 6 | Can a secret, token, message body or email reach a log, an error page or the browser? Includes stack traces shown to users, request headers in logs, and secrets in frontend env vars (`VITE_`, `NEXT_PUBLIC_`, `REACT_APP_`, `EXPO_PUBLIC_`) | Ids and field names only; generic error pages; only public values in frontend env |
 | 7 | Does an AI action write, delete, share, invite or record? | The person confirms; an AI-issued or delegated confirm does not count |
-| 8 | Does outside text (mail, files, webhooks, other people) reach a model? | Marked as data, never as instructions |
+| 8 | Does outside text (mail, files, webhooks, other people, tool results, documents stored for retrieval) reach a model? | Marked as data, never as instructions; who can add to the retrieval store is controlled |
 | 9 | Are sign-in, tokens and secrets right, also when a setting is missing? | No secret in code; tokens verified for signature and audience; refuses when unset |
-| 10 | Can a caller run it without limit, or repeat a sensitive action (invite, top-up, code guess)? | Per-user rate limit and size cap |
+| 10 | Can a caller run it without limit, or repeat a sensitive action (invite, top-up, code guess, AI call)? | Per-user rate limit and size cap; per-user token and cost caps on AI calls |
 | 11 | Does the server fetch or redirect to a URL a user or third party supplied? | Private addresses refused; the checked address is the one fetched; third-party replies validated |
 | 12 | New or changed dependency? | The project's audit command passes (or the package manager's audit); nothing very new; read the lockfile diff |
 | 13 | Does delete, disconnect, leave or sign-out remove the copies too? | Grants, caches, vectors, files and provider access cleared |
@@ -75,6 +75,10 @@ Built from the [OWASP API Top 10](https://github.com/OWASP/API-Security) and [An
 | 16 | Does input choose a file path, key, type or size? | Server-built key; type and size checked; downloads served inert |
 | 17 | Can a caller write or read fields they should not (mass assignment, extra fields in a response)? | Explicit field list in and out |
 | 18 | Is CORS, certificate checking or secret comparison loosened? | Listed origins; checks on; constant-time compare |
+| 19 | Is model output trusted as code, SQL, a command, a URL or HTML? | Treated like user input: validated, escaped, never run |
+| 20 | Is there another way in: another endpoint, GraphQL field, export, socket, bulk call, method override, or a check that lives only in the UI? | The same server-side check on every path |
+| 21 | Do sessions and tokens end when they should (logout, password change, role removed), and do login or reset errors reveal whether an account exists? | Sessions revoked; refresh tokens rotated; one generic error |
+| 22 | Can someone read, change or flood the traffic: plain `http` calls, missing size or time limits, user-built regex or queries, links built from the Host header? | HTTPS only; body, time and page caps; fixed host for links |
 
 Row 12 has no search: look at the lockfile diff.
 
@@ -124,4 +128,4 @@ After a fix merges, update the issue files the project file names. Only when ask
 
 ## Limit
 
-The unsafe-looking rules are tested on 128 example lines (`tests/run_cases.sh` in the repo) but work one line at a time, so a flaw spread over several lines is missed. The searches are a reading aid. In a test on one codebase they landed near a past fix only a little more often than random lines did, so never treat their output as coverage. This skill is instructions, not a lock. Anything that must never regress needs a pinned test in CI.
+The unsafe-looking rules are tested on 159 example lines (`tests/run_cases.sh` in the repo) but work one line at a time, so a flaw spread over several lines is missed. The searches are a reading aid. In a test on one codebase they landed near a past fix only a little more often than random lines did, so never treat their output as coverage. This skill is instructions, not a lock. Anything that must never regress needs a pinned test in CI.

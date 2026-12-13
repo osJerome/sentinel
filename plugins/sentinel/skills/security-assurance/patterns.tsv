@@ -15,3 +15,7 @@
 16	Storage::|fs\.(read|write|unlink)|path\.join|fileKey|file_?[Pp]ath|upload|open\(
 17	\$guarded|\$fillable|->fill\(|\.\.\.req\.body|request\(\)->all\(\)|\$hidden|Object\.assign\(
 18	Access-Control|allowed_origins|cors|rejectUnauthorized|verify_?peer|verify=False|hash_equals|timingSafeEqual|md5\(|sha1\(
+19	(completion|response|output|answer|llm|model)[A-Za-z_.]*[^;]*(eval\(|exec\(|innerHTML|\.query\(|\.execute\(|spawn\(|redirect\()
+20	methodOverride|X-HTTP-Method-Override|@field\(|[Ee]xport|[Bb]ulk|[Bb]atch|socket\.on\(|io\.on\(|v-if=.*(isAdmin|role)|\{(isAdmin|user\.role)
+21	logout|signOut|password.*(change|reset)|refresh_?[Tt]oken|revoke|session\.(destroy|regenerate)|maxAge|expiresIn|[Nn]ot found|[Ii]nvalid password
+22	["\x27`]http://[a-z0-9]|limit:|maxBodyLength|timeout|new RegExp\(|headers\.host|request\.host|X-Forwarded-Host

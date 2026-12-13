@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0
+- Checklist grows to 22 questions: model output trusted as code (19), other ways around an access check (20), sessions that outlive logout and account-revealing login errors (21), interception and flooding (22). Rows 6, 8 and 10 now cover frontend env secrets, stack traces, retrieval poisoning and AI cost caps.
+- 12 new risky-line rules and 31 test lines (159 in total).
+- Site: install tabs keep their height, more answers.
+
 ## 0.4.0
 - Actions: `sentinel:spot`, `sweep`, `watch`, `scout`, `trace`, `alert`, `guard` and `secure`, as Claude Code slash commands and as named triggers in the skill. `secure` is the only action that edits, and never commits.
 - Install tested on Codex (plugin marketplace) and OpenCode; Cursor path checked against its code.

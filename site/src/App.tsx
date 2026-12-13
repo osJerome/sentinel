@@ -63,17 +63,19 @@ export default function App() {
         <div className="mx-auto flex min-h-[min(88vh,860px)] max-w-5xl flex-col px-6 pb-16">
           <div className="mt-auto max-w-xl space-y-8 pt-16">
             <h1 className="text-5xl leading-[1.02] font-semibold tracking-tight sm:text-7xl">Catch the hole before it ships.</h1>
-            <p className="max-w-md text-neutral-300">A security skill for AI coding agents. It checks each change against 18 questions, flags risky lines and reads git history to find what broke. Read-only: it points, you fix.</p>
+            <p className="max-w-md text-neutral-300">A security skill for AI coding agents. It checks each change against 22 questions, flags risky lines and reads git history to find what broke. Read-only: it points, you fix.</p>
             <Tabs defaultValue={installs[0].tool} className="max-w-xl">
               <TabsList className="h-auto flex-wrap">
                 {installs.map((i) => <TabsTrigger key={i.tool} value={i.tool} className="px-3">{i.tool}</TabsTrigger>)}
               </TabsList>
+              <div className="min-h-44 sm:min-h-36">{/* tallest panel's height, so switching tabs never moves the hero */}
               {installs.map((i) => (
                 <TabsContent key={i.tool} value={i.tool} className="space-y-2 pt-2">
                   {i.lines.map((l) => <CopyLine key={l} line={l} />)}
                   <p className="text-xs text-neutral-400"><Txt>{i.note}</Txt></p>
                 </TabsContent>
               ))}
+              </div>
             </Tabs>
           </div>
         </div>
@@ -160,7 +162,7 @@ export default function App() {
                 ))}
               </div>
               <div className="space-y-2">
-                <p className="text-sm text-muted-foreground">128 test lines across seven areas. Risky lines must be flagged in their own area, safe lines nowhere.</p>
+                <p className="text-sm text-muted-foreground">159 test lines across seven areas. Risky lines must be flagged in their own area, safe lines nowhere.</p>
                 <div className="grid gap-2 sm:grid-cols-7">
                   {areas.map(([a, bad, good]) => (
                     <div key={a} className="rounded-lg border p-3">

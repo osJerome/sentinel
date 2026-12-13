@@ -34,3 +34,15 @@ roles	(role|is_?admin)[[:space:]]*=[[:space:]]*(\$request->(role|is_admin)|reque
 ai	role["\']?[[:space:]]*:[[:space:]]*["\']system["\'][^}]*(user_(text|message|msg|query)|request\.(json|form|args))|system_?prompt[[:space:]]*\+?=.*(user_?input|request\.(json|form|args)|req\.body)
 forms	csrf_exempt|WTF_CSRF_ENABLED[[:space:]]*=[[:space:]]*False|fields[[:space:]]*=[[:space:]]*["\']__all__["\']
 forms	(sendFile|readFile|readFileSync|createReadStream)\((req|request)\.|path\.join\([^)]*(req|request)\.(params|query|body)
+tokens	(NEXT_PUBLIC|VITE|REACT_APP|EXPO_PUBLIC)_[A-Z0-9_]*(SECRET|PRIVATE|PASSWORD|API_KEY|SERVICE_ROLE|TOKEN)
+tokens	(console\.(log|info|debug|error)|logger\.[a-z]+|Log::[a-z]+)\([^)]*(process\.env|req\.headers|request\.headers|headers\.authorization)|JSON\.stringify\(process\.env
+infra	res\.(send|json|status\([0-9]+\)\.(send|json))\([^)]*(err|error|e)\.stack|traceback\.format_exc\(\)|DEBUG_PROPAGATE_EXCEPTIONS[[:space:]]*=[[:space:]]*True
+infra	["'`]http://([a-z0-9-]+\.)+[a-z]{2,}	localhost|127\.0\.0\.1|example\.(com|org)|www\.w3\.org
+infra	(json|urlencoded|bodyParser\.[a-z]+)\(\{[^}]*limit:[[:space:]]*["'][0-9]{3,}mb|new RegExp\((req|request|params|query|body|input)
+infra	(\$\{req\.headers\.host\}|req\.headers\.host[[:space:]]*\+|request\.host[[:space:]]*\+|X-Forwarded-Host)
+roles	methodOverride\(|X-HTTP-Method-Override
+auth	["'](User not found|No such user|Incorrect password|Wrong password|Invalid password|Email not registered)["']
+auth	maxAge["']?[[:space:]]*:[[:space:]]*[0-9]{10,}|expires["']?[[:space:]]*[:=].*20[5-9][0-9]
+ai	(eval|exec|execSync|spawn|subprocess\.run|os\.system)\([^)]*(completion|llm|model_?[Oo]utput|ai_?[Rr]esponse|answer)
+ai	(vector_?[Ss]tore|collection|index)\.(add|upsert|addDocuments|add_documents)\((req|request)\.
+ai	max_?[Tt]okens["']?[[:space:]]*[:=][[:space:]]*[0-9]{6,}
