@@ -1,12 +1,12 @@
-# security-assurance
+# sentinel
 
-A Claude Code skill that reviews a change, sweeps an area, re-checks known holes, or looks from outside. It reports and never fixes.
+Its skill, `security-assurance`, is a Claude Code skill that reviews a change, sweeps an area, re-checks known holes, or looks from outside. It reports and never fixes.
 
 ## Install
 
 ```
-/plugin marketplace add osJerome/security-assurance
-/plugin install security-assurance@security-assurance
+/plugin marketplace add osJerome/sentinel
+/plugin install sentinel@sentinel
 ```
 
 Then ask: "security check this PR", "is this safe", "security sweep of the billing code".

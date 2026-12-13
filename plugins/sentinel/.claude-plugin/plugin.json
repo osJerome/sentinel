@@ -1,5 +1,5 @@
 {
-  "name": "security-assurance",
+  "name": "sentinel",
   "version": "0.1.0",
   "description": "Report-only security review for any codebase: check a change, sweep an area, re-check known holes, outside view.",
   "license": "MIT"
