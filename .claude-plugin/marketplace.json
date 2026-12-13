@@ -1,14 +1,26 @@
 {
   "name": "sentinel",
   "owner": {
-    "name": "sentinel"
+    "name": "osJerome",
+    "url": "https://github.com/osJerome"
   },
   "description": "Report-only security review skill for any codebase.",
   "plugins": [
     {
       "name": "sentinel",
       "source": "./plugins/sentinel",
-      "description": "Report-only security review for any codebase: check a change, sweep an area, re-check known holes, outside view."
+      "description": "Report-only security review for any codebase: check a change, sweep an area, re-check known holes, outside view.",
+      "version": "0.2.1",
+      "author": {
+        "name": "osJerome"
+      },
+      "homepage": "https://github.com/osJerome/sentinel",
+      "category": "security",
+      "tags": [
+        "security",
+        "code-review",
+        "owasp"
+      ]
     }
   ]
 }

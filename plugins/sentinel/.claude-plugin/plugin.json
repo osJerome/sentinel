@@ -1,6 +1,19 @@
 {
   "name": "sentinel",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Report-only security review for any codebase: check a change, sweep an area, re-check known holes, outside view.",
-  "license": "MIT"
+  "license": "MIT",
+  "author": {
+    "name": "osJerome",
+    "url": "https://github.com/osJerome"
+  },
+  "homepage": "https://github.com/osJerome/sentinel",
+  "repository": "https://github.com/osJerome/sentinel",
+  "keywords": [
+    "security",
+    "code-review",
+    "owasp",
+    "git-history",
+    "report-only"
+  ]
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+- CI: runs the SQL and 128-case tests and checks the JSON manifests on every push and pull request.
+- Plugin metadata: author, homepage, repository, keywords, license holder.
+
 ## 0.2.0
 - History mode and `history.sh`: shared surfaces touched, recent security or revert commits per file, reverts and last week's merges.
 - `risk.tsv`: unsafe-looking lines for infra, roles, authentication, tokens, AI prompts, unsafe HTML and forms, with an optional "unless" column for safe forms.
