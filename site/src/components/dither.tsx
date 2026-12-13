@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react"
 
-// Ordered (Bayer 4x4) dithering of animated fields in a WebGL fragment shader, coloured with the Doom fire ramp.
+// Ordered (Bayer 4x4) dithering of animated fields in WebGL, in a green-and-steel palette, then a bloom pass.
+// Pass 1 dithers into a low-res texture; pass 2 shows it crisp at screen resolution and adds a glow around bright cells.
 // Opacity comes from the element's text colour alpha (e.g. text-foreground/40).
 type Mode = "face" | "waves" | "radar" | "fire"
 const PX = 2 // CSS pixels per dither cell
@@ -8,14 +9,14 @@ const MODES: Record<Mode, number> = { face: 0, waves: 1, radar: 2, fire: 3 }
 
 const VERT = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"
 const FRAG = `precision mediump float;
-uniform vec2 uRes; uniform float uTime; uniform float uAlpha; uniform vec2 uMouse; uniform vec3 uBox; uniform sampler2D uTex;
+uniform vec2 uRes; uniform float uTime;  uniform vec2 uMouse; uniform vec3 uBox; uniform sampler2D uTex;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float bayer2(vec2 a){a=floor(a);return fract(dot(a,vec2(.5,a.y*.75)));}
 float bayer4(vec2 a){return bayer2(.5*a)*.25+bayer2(a);}
 float noise(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}
-vec3 pal(float i){ // Doom fire ramp
-  if(i<.5)return vec3(.278,.059,.027); if(i<1.5)return vec3(.561,.153,.027); if(i<2.5)return vec3(.749,.278,.027);
-  if(i<3.5)return vec3(.875,.341,.027); if(i<4.5)return vec3(.812,.529,.090); if(i<5.5)return vec3(.749,.655,.153); return vec3(.937,.937,.780);}
+vec3 pal(float i){ // cloak greens into gunmetal, steel and silver
+  if(i<.5)return vec3(.043,.102,.071); if(i<1.5)return vec3(.078,.196,.122); if(i<2.5)return vec3(.122,.318,.188);
+  if(i<3.5)return vec3(.180,.490,.275); if(i<4.5)return vec3(.369,.420,.400); if(i<5.5)return vec3(.604,.639,.639); return vec3(.867,.890,.882);}
 void main(){
   vec2 p=gl_FragCoord.xy; vec2 q=vec2(p.x,uRes.y-p.y); float t=uTime; float v=0.; bool hasMouse=uMouse.x>-1e3;
 #if MODE==0
@@ -54,7 +55,28 @@ void main(){
   if(v<=th*.35)discard;
 #endif
   float lv=clamp(v,0.,1.)*6.; float idx=floor(lv)+step(th,fract(lv)); // palette dithering between neighbouring colours
-  gl_FragColor=vec4(pal(idx)*uAlpha,uAlpha);
+  gl_FragColor=vec4(pal(idx),1.);
+}`
+
+const POST = `precision mediump float;
+uniform sampler2D uImg; uniform vec2 uScreen; uniform vec2 uCells; uniform float uAlpha;
+float bayer2(vec2 a){a=floor(a);return fract(dot(a,vec2(.5,a.y*.75)));}
+float bayer4(vec2 a){return bayer2(.5*a)*.25+bayer2(a);}
+void main(){
+  vec2 cell=floor(gl_FragCoord.xy/uScreen*uCells); vec2 uv=(cell+.5)/uCells;
+  vec4 base=texture2D(uImg,uv);
+  float glow=0.;
+  for(int i=0;i<24;i++){ // bright cells within a 7-cell disk, sampled per cell so the bloom stays on the grid
+    float fi=float(i); float r=sqrt((fi+.5)/24.)*7.; float a=fi*2.39996;
+    vec3 c=texture2D(uImg,uv+vec2(cos(a),sin(a))*r/uCells).rgb;
+    glow+=smoothstep(.45,.85,dot(c,vec3(.3,.59,.11)));
+  }
+  glow*=2.6/24.;
+  float th=bayer4(cell+3.); // offset so bloom dots do not line up with the shape's own pattern
+  vec3 col=base.rgb; float on=base.a;
+  if(on<.5&&glow>th){col=mix(vec3(.18,.62,.32),vec3(.55,1.,.7),clamp(glow-th,0.,1.));on=1.;}
+  else if(on>.5&&glow>th+.6){col=mix(col,vec3(.75,1.,.85),.5);} // hot cells brighten
+  gl_FragColor=vec4(col*on*uAlpha,on*uAlpha);
 }`
 
 // An original sentinel helm in a 100x120 box: hexagonal shell, fin, visor slit, cheek plates, mouth grille.
@@ -106,31 +128,46 @@ export function Dither({ mode, className }: { mode: Mode; className?: string }) 
     const cv = ref.current!
     const gl = cv.getContext("webgl", { premultipliedAlpha: true, antialias: false })
     if (!gl) return // decorative: no WebGL, no background
-    const sh = (type: number, src: string) => {
-      const s = gl.createShader(type)!
-      gl.shaderSource(s, src)
-      gl.compileShader(s)
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s))
-      return s
+    const program = (frag: string) => {
+      const p = gl.createProgram()!
+      for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, frag]] as const) {
+        const s = gl.createShader(type)!
+        gl.shaderSource(s, src)
+        gl.compileShader(s)
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s))
+        gl.attachShader(p, s)
+      }
+      gl.bindAttribLocation(p, 0, "a")
+      gl.linkProgram(p)
+      const loc = (n: string) => gl.getUniformLocation(p, n)
+      return { p, loc }
     }
-    const prog = gl.createProgram()!
-    gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT))
-    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `#define MODE ${MODES[mode]}\n${FRAG}`))
-    gl.linkProgram(prog)
-    gl.useProgram(prog)
+    const dither = program(`#define MODE ${MODES[mode]}\n${FRAG}`)
+    const post = program(POST)
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
     gl.enableVertexAttribArray(0)
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
-    gl.enable(gl.BLEND)
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
-    const u = (n: string) => gl.getUniformLocation(prog, n)
-    const uRes = u("uRes"), uTime = u("uTime"), uAlpha = u("uAlpha"), uMouse = u("uMouse"), uBox = u("uBox")
-    const tex = gl.createTexture()
-    gl.bindTexture(gl.TEXTURE_2D, tex)
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
-    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]])
-      gl.texParameteri(gl.TEXTURE_2D, k, v)
+    const texture = (unit: number, filter: number) => {
+      const tx = gl.createTexture()
+      gl.activeTexture(gl.TEXTURE0 + unit)
+      gl.bindTexture(gl.TEXTURE_2D, tx)
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, filter], [gl.TEXTURE_MAG_FILTER, filter], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]])
+        gl.texParameteri(gl.TEXTURE_2D, k, v)
+      return tx
+    }
+    texture(0, gl.LINEAR) // face shape
+    const img = texture(1, gl.NEAREST) // dithered cells
+    const fbo = gl.createFramebuffer()
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo)
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, img, 0)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+    gl.useProgram(dither.p)
+    gl.uniform1i(dither.loc("uTex"), 0)
+    gl.useProgram(post.p)
+    gl.uniform1i(post.loc("uImg"), 1)
+    const uTime = dither.loc("uTime"), uMouse = dither.loc("uMouse")
+    let cw = 1, ch = 1
 
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches
     const t0 = performance.now()
@@ -138,23 +175,42 @@ export function Dither({ mode, className }: { mode: Mode; className?: string }) 
 
     const draw = () => {
       if (lost) return
-      gl.viewport(0, 0, cv.width, cv.height)
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo)
+      gl.viewport(0, 0, cw, ch)
       gl.clearColor(0, 0, 0, 0)
       gl.clear(gl.COLOR_BUFFER_BIT)
+      gl.useProgram(dither.p)
       gl.uniform1f(uTime, still ? 4 : (performance.now() - t0) / 1000)
       gl.uniform2f(uMouse, mouse[0], mouse[1])
       gl.drawArrays(gl.TRIANGLES, 0, 3)
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+      gl.viewport(0, 0, cv.width, cv.height)
+      gl.clear(gl.COLOR_BUFFER_BIT)
+      gl.useProgram(post.p)
+      gl.drawArrays(gl.TRIANGLES, 0, 3)
     }
     const resize = () => {
-      cv.width = Math.max(1, Math.floor(cv.clientWidth / PX))
-      cv.height = Math.max(1, Math.floor(cv.clientHeight / PX))
-      gl.uniform2f(uRes, cv.width, cv.height)
+      const dpr = Math.min(devicePixelRatio || 1, 2)
+      cw = Math.max(1, Math.floor(cv.clientWidth / PX))
+      ch = Math.max(1, Math.floor(cv.clientHeight / PX))
+      cv.width = Math.max(1, Math.round(cv.clientWidth * dpr))
+      cv.height = Math.max(1, Math.round(cv.clientHeight * dpr))
+      gl.activeTexture(gl.TEXTURE1)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, cw, ch, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
+      gl.useProgram(dither.p)
+      gl.uniform2f(dither.loc("uRes"), cw, ch)
       if (mode === "face") {
-        const f = drawFace(cv.width, cv.height)
+        const f = drawFace(cw, ch)
+        gl.activeTexture(gl.TEXTURE0)
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, f.canvas)
-        gl.uniform3f(uBox, f.ox, f.oy, f.s)
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+        gl.uniform3f(dither.loc("uBox"), f.ox, f.oy, f.s)
       }
-      gl.uniform1f(uAlpha, alpha(cv))
+      gl.useProgram(post.p)
+      gl.uniform2f(post.loc("uScreen"), cv.width, cv.height)
+      gl.uniform2f(post.loc("uCells"), cw, ch)
+      gl.uniform1f(post.loc("uAlpha"), alpha(cv))
       draw()
     }
     const loop = () => {
@@ -186,5 +242,5 @@ export function Dither({ mode, className }: { mode: Mode; className?: string }) 
     }
   }, [mode])
 
-  return <canvas ref={ref} aria-hidden="true" className={className} style={{ imageRendering: "pixelated" }} />
+  return <canvas ref={ref} aria-hidden="true" className={className} />
 }
