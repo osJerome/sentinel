@@ -1,5 +1,7 @@
 # sentinel
 
+[![ci](https://github.com/osJerome/sentinel/actions/workflows/ci.yml/badge.svg)](https://github.com/osJerome/sentinel/actions/workflows/ci.yml)
+
 Its skill, `security-assurance`, is a Claude Code skill that reviews a change, sweeps an area, re-checks known holes, or looks from outside. It reports and never fixes.
 
 ## Install
