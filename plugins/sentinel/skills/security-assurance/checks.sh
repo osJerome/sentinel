@@ -9,7 +9,7 @@ base=${1:-$(git symbolic-ref -q --short refs/remotes/origin/HEAD || echo origin/
 git rev-parse -q --verify "$base" >/dev/null || { echo "unknown base: $base" >&2; exit 2; }
 files=()
 while IFS= read -r -d '' f; do
-  [[ -f $f && ! $f =~ (\.test\.|\.spec\.|__tests__|/tests/|\.(md|lock|csv|tsv|json|excalidraw)$|^docs/|^\.claude/|package-lock\.json) ]] && files+=("$f")
+  [[ -f $f && ! $f =~ (\.test\.|\.spec\.|__tests__|/tests/|\.(md|lock|csv|tsv|json|excalidraw)$|^docs/|^\.claude/|package-lock\.json|(^|/)(build|dist|node_modules|\.gradle|\.next|vendor|coverage)/) ]] && files+=("$f")
 done < <({ git diff -z --name-only "$base...HEAD"; git diff -z --name-only HEAD; git ls-files -z --others --exclude-standard; } | sort -zu)
 [ ${#files[@]} -gt 0 ] || { echo "no changed source files against $base: nothing was checked" >&2; exit 1; }
 echo "${#files[@]} changed files against $base"

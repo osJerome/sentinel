@@ -10,7 +10,7 @@
 10	throttle|RateLimit|rate_?limit|[Ll]imit|MAX_|max:|first:
 11	Http::|fetch\(|curl|axios|requests\.(get|post)|file_get_contents|redirect_?[Uu]ri|urlopen
 13	delete\(|disconnect|revoke|purge|signOut|logout|unlink\(
-14	DB::raw|whereRaw|selectRaw|orderByRaw|DB::(select|statement)\(|\.raw\(|execute\(.*[%+]|\$queryRaw
+14	DB::raw|whereRaw|selectRaw|orderByRaw|DB::(select|statement)\(|\.raw\(|\$queryRaw|\$executeRaw|\.query\([[:space:]]*[`"'"'"'].*(\+|\$\{)|\.(execute|executemany)\(.*("[[:space:]]*(%|\+)|\+[[:space:]]*[a-zA-Z_]|\.format\(|f["'"'"'])|(text|execute)\([[:space:]]*f["'"'"']|(SELECT|INSERT|UPDATE|DELETE)[^;]*("[[:space:]]*\+|\$\{|\.format\(|"[[:space:]]*%[[:space:]]*[a-z(])
 15	shell_exec|proc_open|child_process|execSync|spawn\(|eval\(|exec\(|subprocess|os\.system|unserialize\(|pickle\.loads|yaml\.load
 16	Storage::|fs\.(read|write|unlink)|path\.join|fileKey|file_?[Pp]ath|upload|open\(
 17	\$guarded|\$fillable|->fill\(|\.\.\.req\.body|request\(\)->all\(\)|\$hidden|Object\.assign\(

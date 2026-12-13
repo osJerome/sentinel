@@ -18,6 +18,10 @@ Then ask: "security check this PR", "is this safe", "security sweep of the billi
 - Instructions, not a lock. Anything that must never regress needs a test in CI.
 - Not tested: whether Claude finds more real bugs with it than without.
 
+## History mode
+
+Ask "what broke", "why is prod down" or "trace this". It reads git history to find the change that caused it, even when that change looks unrelated (a frontend push that bumps a dependency or edits shared config), and follows reverts and repeated fixes to the root cause. `history.sh` lists the shared surfaces a change touches, recent security or revert commits per file, and open TODO notes.
+
 ## Make it fit your project
 
 Add `.claude/security-assurance/project.md` to your repo (see `example/project.md`) and optionally `.claude/security-assurance/patterns.tsv` (`row<TAB>regex`, searched in addition to the built-in ones).
