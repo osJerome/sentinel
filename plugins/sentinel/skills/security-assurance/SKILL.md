@@ -1,17 +1,32 @@
 ---
 name: security-assurance
-description: Security assurance, report only. Use for "security check", "is this safe", "audit this PR", "security sweep", "what is still open", "what can a stranger see", and before a PR is ready when a diff touches access control, data queries, HTML or markdown rendering, logging, AI tools or prompts, webhooks, uploads, outbound requests, environment config or dependencies.
+description: Security assurance, report only. Use for sentinel:spot, sentinel:sweep, sentinel:watch, sentinel:scout, sentinel:trace, sentinel:alert, sentinel:guard and sentinel:secure, and for "security check", "is this safe", "audit this PR", "security sweep", "what is still open", "what can a stranger see", and before a PR is ready when a diff touches access control, data queries, HTML or markdown rendering, logging, AI tools or prompts, webhooks, uploads, outbound requests, environment config or dependencies.
 ---
 
 # Security assurance
 
 Loop: find, prove, fix, review, record, guard. This skill finds and records; a fix is separate work.
 
-Find and report. Do not fix, commit or call live systems. Never read `.env`, credential files or customer data.
+Find and report. Do not fix, commit or call live systems, except that `sentinel:secure` fixes one confirmed finding when asked. Never read `.env`, credential files or customer data.
 
 ## Project file
 
 If `.claude/security-assurance/project.md` exists in the repo, read it first. It may name: files of known and open issues, an audit log, a decisions file, a dependency-audit command, areas you must not edit, notes for the outside view, and example fixes per checklist row. It may also add searches in `.claude/security-assurance/patterns.tsv`. If there is no project file, say so in the report and skip the steps that need it (known issues, open items, dependency command). Carry on with the rest.
+
+## Actions
+
+Each action is a verb. In Claude Code they are slash commands (`/sentinel:spot`); in other agents, ask for them by name ("sentinel:spot this PR").
+
+| Action | Does | Mode |
+|---|---|---|
+| `sentinel:spot` | Spot problems in a change | Check a change |
+| `sentinel:sweep` | Sweep one area | Sweep |
+| `sentinel:watch` | Re-check known open holes | Open items |
+| `sentinel:scout` | Look at a domain you own from outside | Outside view |
+| `sentinel:trace` | Trace what broke, through git history | History |
+| `sentinel:alert` | Only the findings that need action now, in plain words | Check a change or Outside view |
+| `sentinel:guard` | Blast radius and rollback before a risky push | History, step 7 |
+| `sentinel:secure` | Fix one confirmed finding, test first, never commit | Fix (the only action that edits) |
 
 ## Pick the mode
 

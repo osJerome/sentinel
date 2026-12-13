@@ -4,12 +4,23 @@ import { Database, GitCompareArrows, Globe, History, ListChecks, ScanSearch, Spl
 const CLONE = "git clone --depth 1 https://github.com/osJerome/sentinel /tmp/sentinel"
 const COPY = "mkdir -p ~/.agents/skills && cp -r /tmp/sentinel/plugins/sentinel/skills/security-assurance ~/.agents/skills/"
 export const installs: { tool: string; note: string; lines: string[] }[] = [
-  { tool: "Claude Code", note: "Run inside Claude Code. Tested.", lines: ["/plugin marketplace add osJerome/sentinel", "/plugin install sentinel@sentinel"] },
+  { tool: "Claude Code", note: "Run inside Claude Code. Tested. Adds `/sentinel:spot` and the other actions.", lines: ["/plugin marketplace add osJerome/sentinel", "/plugin install sentinel@sentinel"] },
+  { tool: "Codex", note: "Run in a terminal. Tested: Codex lists the skill for the model.", lines: ["codex plugin marketplace add osJerome/sentinel", "codex plugin add sentinel@sentinel"] },
   { tool: "Gemini CLI", note: "Run in a terminal and answer `y` at the prompt. Tested: `gemini skills list` shows it.", lines: ["gemini skills install https://github.com/osJerome/sentinel --path plugins/sentinel/skills/security-assurance"] },
-  { tool: "Copilot CLI", note: "Run in a terminal. Tested: `copilot skill list` shows it under personal skills.", lines: [CLONE, COPY] },
-  { tool: "OpenCode", note: "OpenCode's docs say it reads `~/.agents/skills`. Not tested yet.", lines: [CLONE, COPY] },
-  { tool: "Codex", note: "Not tested yet. Copy the folder into the skills folder your Codex version reads.", lines: [CLONE, "cp -r /tmp/sentinel/plugins/sentinel/skills/security-assurance <codex skills folder>"] },
-  { tool: "Cursor", note: "Not tested yet. Copy the folder into the skills folder your Cursor version reads.", lines: [CLONE, "cp -r /tmp/sentinel/plugins/sentinel/skills/security-assurance <cursor skills folder>"] },
+  { tool: "Copilot CLI", note: "Run in a terminal. Tested: `copilot skill list` shows it.", lines: [CLONE, COPY] },
+  { tool: "OpenCode", note: "Run in a terminal. Tested: `opencode debug skill` lists it.", lines: [CLONE, COPY] },
+  { tool: "Cursor", note: "Cursor reads `~/.cursor/skills`. Path taken from Cursor's own code; not run end to end, which needs a Cursor login.", lines: [CLONE, "mkdir -p ~/.cursor/skills && cp -r /tmp/sentinel/plugins/sentinel/skills/security-assurance ~/.cursor/skills/"] },
+]
+
+export const actions: [string, string][] = [
+  ["spot", "Spot problems in a change"],
+  ["sweep", "Sweep one area"],
+  ["watch", "Re-check known open holes"],
+  ["scout", "Look at your domain from outside"],
+  ["trace", "Trace what broke"],
+  ["alert", "Only what needs action now"],
+  ["guard", "Check a risky push before it goes out"],
+  ["secure", "Fix one confirmed finding, test first"],
 ]
 
 export const modes = [

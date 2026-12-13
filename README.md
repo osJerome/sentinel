@@ -3,11 +3,26 @@
 [![ci](https://github.com/osJerome/sentinel/actions/workflows/ci.yml/badge.svg)](https://github.com/osJerome/sentinel/actions/workflows/ci.yml)
 ![license](https://img.shields.io/badge/license-MIT-green)
 ![skill](https://img.shields.io/badge/Agent_Skill-SKILL.md-blue)
-![agents](https://img.shields.io/badge/works_with-Claude_Code_%7C_Gemini_CLI_%7C_Copilot_CLI-lightgrey)
+![agents](https://img.shields.io/badge/works_with-Claude_Code_%7C_Codex_%7C_Gemini_%7C_Copilot_%7C_OpenCode-lightgrey)
 
 Security review for AI coding agents. Sentinel checks each change against 18 questions, flags risky lines, reads git history to find what broke, and looks at your domain from outside. It is read-only: it points at problems and leaves the fixes to you.
 
 Site: https://osjerome.github.io/sentinel/
+
+## Actions
+
+| Action | Does |
+| --- | --- |
+| `sentinel:spot` | Spot problems in a change (18-question check) |
+| `sentinel:sweep` | Sweep one area |
+| `sentinel:watch` | Re-check known open holes |
+| `sentinel:scout` | Look at a domain you own from outside |
+| `sentinel:trace` | Trace what broke, through git history |
+| `sentinel:alert` | Only the findings that need action now, in plain words |
+| `sentinel:guard` | Blast radius and rollback before a risky push |
+| `sentinel:secure` | Fix one confirmed finding, test first, never commits (the only action that edits) |
+
+In Claude Code they are slash commands (`/sentinel:spot`). In other agents, ask by name: "sentinel:spot this PR".
 
 ## Features
 
@@ -33,8 +48,10 @@ Scripts, all read-only:
 | --- | --- | --- |
 | Claude Code | `/plugin marketplace add osJerome/sentinel` then `/plugin install sentinel@sentinel` | Yes |
 | Gemini CLI | `gemini skills install https://github.com/osJerome/sentinel --path plugins/sentinel/skills/security-assurance` | Yes |
+| Codex | `codex plugin marketplace add osJerome/sentinel` then `codex plugin add sentinel@sentinel` | Yes |
 | Copilot CLI | Copy the skill folder into `~/.agents/skills` (see `INSTALL.md`) | Yes |
-| OpenCode, Codex, Cursor | See `INSTALL.md` | Not yet |
+| OpenCode | Same as Copilot CLI | Yes |
+| Cursor | Copy the skill folder into `~/.cursor/skills` | Path checked, not run |
 
 Then ask: "security check this PR", "is this safe", "what broke", "what can a stranger see about example.com".
 

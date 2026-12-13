@@ -10,6 +10,7 @@ float noise(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(ha
 float bayer2(vec2 a){a=floor(a);return fract(dot(a,vec2(.5,a.y*.75)));}
 float bayer4(vec2 a){return bayer2(.5*a)*.25+bayer2(a);}
 float bayer8(vec2 a){return bayer4(.5*a)*.25+bayer2(a);}
+float fbm(vec2 x){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*noise(x);x=x*2.03+1.7;a*=.5;}return v;}
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 
@@ -71,7 +72,12 @@ void main(){
     float g=glow(p), b=bayer4(floor(p/2.));
     vec4 r=rect(); float d=length((p-(r.xy+r.zw*.5))/uRes.y);
     if(g>.01&&g*.85>b+.06){col=vec3(.3,.85,.5);on=1.;}                     // dithered glow
-    else if(.16*exp(-d*2.2)>b){col=vec3(.13,.24,.17);on=1.;}             // ordered-dither backdrop
+    else {
+      // drifting smoke: a soft fbm field, so the dither shows as gradients and wisps instead of an even grid
+      float smoke=smoothstep(.42,.78,fbm(p/150.+vec2(uTime*.018,uTime*.007)));
+      float fog=smoke*.62*exp(-d*.9);
+      if(fog>bayer8(floor(p/2.))){col=mix(vec3(.1,.22,.15),vec3(.24,.44,.31),fog);on=1.;}
+    }
   }
   if(on<.5)discard;
   gl_FragColor=vec4(col,1.);

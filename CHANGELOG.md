@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+- Actions: `sentinel:spot`, `sweep`, `watch`, `scout`, `trace`, `alert`, `guard` and `secure`, as Claude Code slash commands and as named triggers in the skill. `secure` is the only action that edits, and never commits.
+- Install tested on Codex (plugin marketplace) and OpenCode; Cursor path checked against its code.
+- `outside.sh`: exact-match ownership gate, stricter domain and subdomain checks (`tests/outside_guard.sh`).
+- Site: actions, a short history of the word, drifting dithered smoke behind the head.
+
 ## 0.3.0
 - `outside.sh`: passive outside check of a domain you own (DNS, SPF, DMARC, certificate-log subdomains, dangling CNAMEs, HTTPS redirect, TLS expiry, headers, leftover paths), ranked high, medium, low. Refuses domains not listed as owned and marks DNS as not checked when it cannot be reached.
 - Install tested on Gemini CLI and Copilot CLI.

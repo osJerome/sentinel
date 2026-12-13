@@ -9,7 +9,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Separator } from "@/components/ui/separator"
 import { SlicedHead } from "@/components/sliced-head"
-import { areas, checklist, faqs, installs, modes, ruleExamples, steps } from "@/data"
+import { actions, areas, checklist, faqs, installs, modes, ruleExamples, steps } from "@/data"
 
 const REPO = "https://github.com/osJerome/sentinel"
 
@@ -80,7 +80,31 @@ export default function App() {
       </section>
 
       <main className="mx-auto max-w-5xl space-y-24 px-6 py-20">
-        <Section n="01" title="Five modes">
+        <section className="grid gap-8 border-y py-10 md:grid-cols-[1fr_1.4fr]">
+          <div className="space-y-2">
+            <p className="font-mono text-xs text-muted-foreground">Why the name</p>
+            <p className="text-2xl font-semibold tracking-tight">A guard posted to keep watch.</p>
+          </div>
+          <div className="space-y-3 text-muted-foreground">
+            <p>The word comes to English through French from the Italian <em>sentinella</em>, usually traced to <em>sentire</em>, to perceive. A sentinel's job was never to fight. It was to notice first and raise the alarm.</p>
+            <p>Roman camps ran on that idea. Polybius describes the night split into watches, each post given a wooden tablet with the watchword, and officers walking the line to check that nobody slept.</p>
+            <p className="text-foreground">Sentinel does the same for your code: it watches every change, checks each post and raises the alarm. The fixing stays with you.</p>
+          </div>
+        </section>
+
+        <Section n="01" title="Actions">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {actions.map(([verb, text]) => (
+              <div key={verb} className="rounded-xl border p-4">
+                <code className="font-mono text-sm text-emerald-400">sentinel:{verb}</code>
+                <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+              </div>
+            ))}
+          </div>
+          <p className="text-sm text-muted-foreground"><Txt>In Claude Code these are slash commands, like `/sentinel:spot`. In other agents, ask by name: "sentinel:spot this PR". Only `sentinel:secure` edits code, and only when you ask.</Txt></p>
+        </Section>
+
+        <Section n="02" title="Five modes">
           <div className="marquee group relative -mx-6 overflow-hidden px-6 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
             <div className="marquee-track flex w-max gap-4 group-hover:[animation-play-state:paused]">
               {[...modes, ...modes].map((m, i) => {
@@ -99,7 +123,7 @@ export default function App() {
           </div>
         </Section>
 
-        <Section n="02" title="What it checks">
+        <Section n="03" title="What it checks">
           <Tabs defaultValue="checklist">
             <TabsList>
               <TabsTrigger value="checklist" className="px-3">Checklist</TabsTrigger>
@@ -153,7 +177,7 @@ export default function App() {
           </Tabs>
         </Section>
 
-        <Section n="03" title="Tested on real fixes">
+        <Section n="04" title="Tested on real fixes">
           <ol className="grid gap-4 md:grid-cols-4">
             {steps.map((s, i) => {
               const Icon = s.icon
@@ -176,7 +200,7 @@ export default function App() {
           <p className="max-w-3xl text-muted-foreground"><Txt>A removed guard is easy to spot in a diff, so both runs caught all ten. This test shows Sentinel stays out of the way. It doesn't show that it finds more. Next up: bugs that come in through new code. Method and scripts are in `evals/`.</Txt></p>
         </Section>
 
-        <Section n="04" title="Questions">
+        <Section n="05" title="Questions">
           <Accordion>
             {faqs.map(([q, a]) => (
               <AccordionItem key={q} value={q}><AccordionTrigger>{q}</AccordionTrigger><AccordionContent><Txt>{a}</Txt></AccordionContent></AccordionItem>
