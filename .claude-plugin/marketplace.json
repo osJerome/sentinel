@@ -1,0 +1,12 @@
+{
+  "name": "security-assurance",
+  "owner": { "name": "security-assurance" },
+  "description": "Report-only security review skill for any codebase.",
+  "plugins": [
+    {
+      "name": "security-assurance",
+      "source": "./plugins/security-assurance",
+      "description": "Report-only security review for any codebase: check a change, sweep an area, re-check known holes, outside view."
+    }
+  ]
+}

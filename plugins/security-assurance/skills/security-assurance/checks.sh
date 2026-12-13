@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Point at places to read for each checklist row. Read only.
+# Usage: checks.sh [base]   (default: the remote default branch; includes uncommitted and new files)
+# Searches: patterns.tsv next to this script, plus .claude/security-assurance/patterns.tsv in the repo if present.
+set -uo pipefail
+dir=$(cd "$(dirname "$0")" && pwd)
+cd "$(git rev-parse --show-toplevel)" || exit 2
+base=${1:-$(git symbolic-ref -q --short refs/remotes/origin/HEAD || echo origin/main)}
+git rev-parse -q --verify "$base" >/dev/null || { echo "unknown base: $base" >&2; exit 2; }
+files=()
+while IFS= read -r -d '' f; do
+  [[ -f $f && ! $f =~ (\.test\.|\.spec\.|__tests__|/tests/|\.(md|lock|csv|tsv|json|excalidraw)$|^docs/|^\.claude/|package-lock\.json) ]] && files+=("$f")
+done < <({ git diff -z --name-only "$base...HEAD"; git diff -z --name-only HEAD; git ls-files -z --others --exclude-standard; } | sort -zu)
+[ ${#files[@]} -gt 0 ] || { echo "no changed source files against $base: nothing was checked" >&2; exit 1; }
+echo "${#files[@]} changed files against $base"
+run() { # file label
+  while IFS=$'\t' read -r row pattern; do
+    [ -z "$row" ] && continue
+    out=$(git grep --untracked -nIE -e "$pattern" -- "${files[@]}"); rc=$?
+    [ $rc -gt 1 ] && { echo "row $row$2: SEARCH FAILED" >&2; exit 2; }
+    [ -z "$out" ] && { echo "row $row$2: no match"; continue; }
+    echo "row $row$2: $(printf '%s\n' "$out" | wc -l | tr -d ' ') matches"
+    printf '%s\n' "$out" | head -20 | cut -c1-200
+  done < "$1"
+}
+run "$dir/patterns.tsv" ""
+[ -f .claude/security-assurance/patterns.tsv ] && run .claude/security-assurance/patterns.tsv " (project)"
+exit 0

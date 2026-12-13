@@ -1,0 +1,17 @@
+1	@guard|@can|::find\(|findOrFail|findMany|whereIn\(|whereKey|->can\(|authorize|hasPermission|checkPermission|isAuthorized|tenant_?[Ii]d|organization_?[Ii]d|workspace_?[Ii]d
+2	[Gg]uest|GUEST|deactivat|suspend|is_?active|revoked|removed_at|deleted_at
+3	args\['(user_id|sender_id|role)'\]|(body|input|args|params)\.(userId|role|senderId|isAdmin)|\$input\['(userId|user_id|role)'\]
+4	new Channel\(|broadcastOn|private-|presence-|\.emit\(|publish\(
+5	dangerouslySetInnerHTML|rehypeRaw|innerHTML|href=|openURL|Content-Security|<meta |response_headers|__html|v-html|\|\s*safe
+6	Log::|console\.(log|error|warn|info)|Sentry\.|logger\.|logging\.|print\(
+7	confirm|approve|tool_?call|function_?call|delegat
+8	system.?prompt|[Pp]rompt|tool.*result|instructions
+9	env\(|process\.env|os\.environ|grant_types|[Ss]ecret|SECRET|api_?[Kk]ey|API_KEY|[Tt]oken|audience
+10	throttle|RateLimit|rate_?limit|[Ll]imit|MAX_|max:|first:
+11	Http::|fetch\(|curl|axios|requests\.(get|post)|file_get_contents|redirect_?[Uu]ri|urlopen
+13	delete\(|disconnect|revoke|purge|signOut|logout|unlink\(
+14	DB::raw|whereRaw|selectRaw|orderByRaw|DB::(select|statement)\(|\.raw\(|execute\(.*[%+]|\$queryRaw
+15	shell_exec|proc_open|child_process|execSync|spawn\(|eval\(|exec\(|subprocess|os\.system|unserialize\(|pickle\.loads|yaml\.load
+16	Storage::|fs\.(read|write|unlink)|path\.join|fileKey|file_?[Pp]ath|upload|open\(
+17	\$guarded|\$fillable|->fill\(|\.\.\.req\.body|request\(\)->all\(\)|\$hidden|Object\.assign\(
+18	Access-Control|allowed_origins|cors|rejectUnauthorized|verify_?peer|verify=False|hash_equals|timingSafeEqual|md5\(|sha1\(
