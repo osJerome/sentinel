@@ -9,6 +9,7 @@ float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}
 float bayer2(vec2 a){a=floor(a);return fract(dot(a,vec2(.5,a.y*.75)));}
 float bayer4(vec2 a){return bayer2(.5*a)*.25+bayer2(a);}
+float bayer8(vec2 a){return bayer4(.5*a)*.25+bayer2(a);}
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 
@@ -46,16 +47,16 @@ float glow(vec2 px){ // soft coverage around the silhouette
 }
 float level(vec4 h,vec2 p,float th){
   float L=pow(clamp(h.x,0.,1.),1.35);
-  if(h.w<.012)L=.62+.2*hash(floor(p/3.)); // cut face: the thickness of the stone
+  if(h.w<.012)L=.68; // cut face: the thickness of the stone
   float lv=L*3.; return floor(lv)+step(th,fract(lv));
 }
 void main(){
-  vec2 p=gl_FragCoord.xy; float boil=floor(uTime*8.);
-  float ink=noise(p/70.+vec2(boil*.07,0.))*.28-.14; // uneven ink density
+  vec2 p=gl_FragCoord.xy;
+  float ink=noise(p/90.)*.18-.09; // uneven ink density, fixed to the page so it never flickers
   vec4 h=head(p);
   float th;
   if(h.z<.5)th=bayer4(floor(p/2.));                                   // left slice: coarse Bayer
-  else if(h.z<1.5)th=ign(p+boil*7.)*.85+hash(p+boil)*.15;             // middle slice: fine stipple
+  else if(h.z<1.5)th=bayer8(p);                                       // middle slice: fine 8x8 Bayer
   else {vec2 q=rot(.6)*p/4.;vec2 f=fract(q)-.5;th=length(f)*1.35;}   // right slice: halftone dots
   th=clamp(th+ink,0.,1.);
   vec3 col=vec3(0.); float on=0.;
@@ -67,9 +68,10 @@ void main(){
     else if(lv>=2.){col=vec3(.56,.6,.6);on=1.;}
     else if(lg>=1.){col=vec3(.18,.5,.29);on=1.;}
   } else {
-    float g=glow(p);
-    if(g>.01&&g*.85>hash(p+boil*1.3)+.06){col=vec3(.3,.85,.5);on=1.;}       // dithered glow
-    else if(hash(p+boil*.3)>.9985){col=vec3(.4,.43,.42);on=1.;}          // paper specks
+    float g=glow(p), b=bayer4(floor(p/2.));
+    vec4 r=rect(); float d=length((p-(r.xy+r.zw*.5))/uRes.y);
+    if(g>.01&&g*.85>b+.06){col=vec3(.3,.85,.5);on=1.;}                     // dithered glow
+    else if(.16*exp(-d*2.2)>b){col=vec3(.13,.24,.17);on=1.;}             // ordered-dither backdrop
   }
   if(on<.5)discard;
   gl_FragColor=vec4(col,1.);

@@ -8,12 +8,16 @@ Its skill, `security-assurance`, is a Claude Code skill that reviews a change, s
 
 ## Install
 
+Claude Code:
+
 ```
 /plugin marketplace add osJerome/sentinel
 /plugin install sentinel@sentinel
 ```
 
-Then ask: "security check this PR", "is this safe", "security sweep of the billing code".
+Copilot CLI, Gemini CLI, OpenCode, Codex, Cursor: see `INSTALL.md`.
+
+Then ask: "security check this PR", "is this safe", "what broke".
 
 ## What it is, and is not
 
