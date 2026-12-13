@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+- GitHub Pages site (React, Tailwind, shadcn/ui) in `site/`.
+- `evals/`: real-bug test on 10 public CVE fixes with method, scripts and honest result.
+
 ## 0.2.1
 - CI: runs the SQL and 128-case tests and checks the JSON manifests on every push and pull request.
 - Plugin metadata: author, homepage, repository, keywords, license holder.
