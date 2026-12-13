@@ -17,7 +17,7 @@ Sentinel actions
   /sentinel:mode [off|warn|block]  commit hook strictness (default warn)
   /sentinel:help               this list
 
-Every action ends with:  Verdict: clear | at-risk | blocked   Level: N/5
+Every action ends with:  Verdict: clear | at-risk | incomplete   Level: N/5
 Jev: set TYPESAFE_API_KEY to score each changed hunk before commit and push.
 ```
 

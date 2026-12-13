@@ -162,8 +162,8 @@ export default function App() {
                 ))}
               </div>
               <div className="space-y-2">
-                <p className="text-sm text-muted-foreground">159 test lines across seven areas. Risky lines must be flagged in their own area, safe lines nowhere.</p>
-                <div className="grid gap-2 sm:grid-cols-7">
+                <p className="text-sm text-muted-foreground">167 test lines across eight areas. Risky lines must be flagged in their own area, safe lines nowhere.</p>
+                <div className="grid gap-2 sm:grid-cols-4 lg:grid-cols-8">
                   {areas.map(([a, bad, good]) => (
                     <div key={a} className="rounded-lg border p-3">
                       <p className="text-sm font-medium">{a}</p>

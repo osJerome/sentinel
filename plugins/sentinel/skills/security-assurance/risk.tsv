@@ -46,3 +46,4 @@ auth	maxAge["']?[[:space:]]*:[[:space:]]*[0-9]{10,}|expires["']?[[:space:]]*[:=]
 ai	(eval|exec|execSync|spawn|subprocess\.run|os\.system)\([^)]*(completion|llm|model_?[Oo]utput|ai_?[Rr]esponse|answer)
 ai	(vector_?[Ss]tore|collection|index)\.(add|upsert|addDocuments|add_documents)\((req|request)\.
 ai	max_?[Tt]okens["']?[[:space:]]*[:=][[:space:]]*[0-9]{6,}
+sql	DB::raw|whereRaw|selectRaw|orderByRaw|DB::(select|statement)\(|\.raw\(|\$queryRaw|\$executeRaw|\.query\([[:space:]]*[`"'"'"'].*(\+|\$\{)|\.(execute|executemany)\(.*("[[:space:]]*(%|\+)|\+[[:space:]]*[a-zA-Z_]|\.format\(|f["'"'"'])|(text|execute)\([[:space:]]*f["'"'"']|(SELECT|INSERT|UPDATE|DELETE)[^;]*("[[:space:]]*\+|\$\{|\.format\(|"[[:space:]]*%[[:space:]]*[a-z(])	\$1|%s",|\?'?,

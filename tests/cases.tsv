@@ -157,3 +157,11 @@ ai	bad	const out = await client.create({ max_tokens: 1000000 })
 ai	good	const parsed = schema.parse(JSON.parse(completion.choices[0].message.content))
 ai	good	await vectorStore.addDocuments(approvedDocs)
 ai	good	const out = await client.create({ max_tokens: 1024 })
+sql	bad	const rows = await db.query(`SELECT * FROM invoices WHERE id = ${req.params.id}`)
+sql	bad	db.query("select * from u where id=" + req.params.id)
+sql	bad	cursor.execute(f"select * from u where id={uid}")
+sql	bad	$rows = DB::select("select * from users where name = '$name'");
+sql	bad	User::whereRaw("email = '" . $email . "'")->get();
+sql	good	const rows = await db.query('SELECT * FROM invoices WHERE id = $1', [req.params.id])
+sql	good	cursor.execute("select * from u where id=%s", (uid,))
+sql	good	User::where('email', $email)->get();

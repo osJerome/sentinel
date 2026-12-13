@@ -24,7 +24,7 @@ Site: https://osjerome.github.io/sentinel/
 | `sentinel:mode` | Set the commit hook to `off`, `warn` (default) or `block` for this repo |
 | `sentinel:help` | List the actions |
 
-Every action ends with findings as `P1 path:line — issue (row N)`, then `Verdict: clear \| at-risk \| blocked` and `Level: N/5`.
+Every action ends with findings as `P1 path:line — issue (row N)`, then `Verdict: clear \| at-risk \| incomplete` and `Level: N/5`.
 
 In Claude Code they are slash commands (`/sentinel:spot`). In other agents, ask by name: "sentinel:spot this PR".
 
@@ -85,11 +85,11 @@ Add `.claude/security-assurance/project.md` (see `example/project.md`): known-is
 
 | Test | What it proves |
 | --- | --- |
-| `tests/run_cases.sh` | 159 risky and safe lines across infra, roles, auth, tokens, AI prompts, HTML and forms. Every risky line is flagged in its own area, every safe line nowhere. |
+| `tests/run_cases.sh` | 167 risky and safe lines across infra, roles, auth, tokens, AI prompts, HTML, forms and SQL. Every risky line is flagged in its own area, every safe line nowhere. |
 | `tests/sql_patterns.sh` | SQL built from strings in PHP, Node and Python is flagged; bound parameters are not. |
 | `tests/outside_headers.sh` | The outside check's header findings and counts. |
 | `tests/jev_offline.sh` | Secrets are masked and secret files are never sent to Jev; the hook stays quiet on other commands and falls back to the line rules without a key. |
-| `evals/jev_eval.py` | Jev against the line rules on the 159 test lines and the 10 CVE cases. Needs a key. |
+| `evals/jev_eval.py` | Jev against the line rules on the 167 test lines and the 10 CVE cases. Needs a key. |
 | `tests/outside_guard.sh` | The outside check refuses domains not listed exactly (a listed subdomain does not authorize its parent) and names that could be read as options. |
 | `evals/` | Real-fix test: 10 public CVE fixes undone, reviewed with and without Sentinel. Both found 10/10, so it does not yet show Sentinel finds more. |
 

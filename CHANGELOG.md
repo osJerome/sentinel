@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1
+- Tested `sentinel:spot` in live Claude Code sessions. Fixes from that: the scripts are now required and reported on a `Ran:` line; the verdict for a finished check with findings is `at-risk`, and `incomplete` replaces `blocked` for a check that could not finish; the skill must never print `TYPESAFE_API_KEY`.
+- SQL built from strings is now a risky-line rule, not only a place to read (167 test lines).
+
 ## 0.6.0
 - Jev triage: `jev_triage.py` asks Jev the 22 questions about each changed hunk, with secrets masked and secret files never sent. Found 9 of 10 undone CVE fixes; the line rules found 0.
 - Claude Code hook before `git commit`, `git push` and `gh pr create`: Jev plus the line rules, warn by default, `sentinel:mode` for off, warn or block. Falls back to the line rules without a key and never blocks on Jev being down.

@@ -59,7 +59,7 @@ export const checklist: [string, string][] = [
 ]
 
 export const areas: [string, number, number][] = [
-  ["Infra", 22, 14], ["Roles", 9, 6], ["Auth", 12, 8], ["Tokens", 16, 9], ["AI prompts", 13, 9], ["HTML", 12, 10], ["Forms", 12, 7],
+  ["Infra", 22, 14], ["Roles", 9, 6], ["Auth", 12, 8], ["Tokens", 16, 9], ["AI prompts", 13, 9], ["HTML", 12, 10], ["Forms", 12, 7], ["SQL", 5, 3],
 ]
 
 export const ruleExamples: { line: string; area: string; flagged: boolean; why: string }[] = [
@@ -81,7 +81,7 @@ export const faqs: [string, string][] = [
   ["Does it send anything anywhere?", "No. The scripts only read the repo."],
   ["Is it a guarantee?", "No. It's a checklist an agent follows. Anything that must never regress needs a test in CI."],
   ["How do I fit it to my project?", "Add `.claude/security-assurance/project.md` with your known-issue files, audit command and rules. Without it, Sentinel skips those steps and says so."],
-  ["Where are the tests?", "`tests/run_cases.sh` checks 159 risky and safe lines. `evals/` has the real-fix test and its scripts."],
+  ["Where are the tests?", "`tests/run_cases.sh` checks 167 risky and safe lines. `evals/` has the real-fix test and its scripts."],
   ["Does it replace a pentest or a scanner like Semgrep or CodeQL?", "No. It makes the agent ask the right questions about each change. Keep your scanners in CI and get a pentest for anything that handles money or personal data."],
   ["Which languages does it cover?", "The questions apply to any language. The line rules are tuned for JavaScript, TypeScript, Python and PHP, with some Go. Add your own in `.claude/security-assurance/patterns.tsv`."],
   ["What does it cost to keep installed?", "About 326 tokens per session in Claude Code. In the real-fix test a review used 11% more tokens than one without Sentinel."],
