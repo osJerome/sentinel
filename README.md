@@ -21,6 +21,10 @@ Site: https://osjerome.github.io/sentinel/
 | `sentinel:alert` | Only the findings that need action now, in plain words |
 | `sentinel:guard` | Blast radius and rollback before a risky push |
 | `sentinel:secure` | Fix one confirmed finding, test first, never commits (the only action that edits) |
+| `sentinel:mode` | Set the commit hook to `off`, `warn` (default) or `block` for this repo |
+| `sentinel:help` | List the actions |
+
+Every action ends with findings as `P1 path:line — issue (row N)`, then `Verdict: clear \| at-risk \| blocked` and `Level: N/5`.
 
 In Claude Code they are slash commands (`/sentinel:spot`). In other agents, ask by name: "sentinel:spot this PR".
 
@@ -41,6 +45,24 @@ Scripts, all read-only:
 | `checks.sh` | Flags risky changed lines (`risk.tsv`) and lists places to read per question (`patterns.tsv`). |
 | `history.sh` | Shared surfaces a change touches, recent security or revert commits per file, last week's merges. |
 | `outside.sh` | Passive outside check of a domain you own. Refuses domains not listed as owned. Sends the domain name to crt.sh. |
+
+## Jev (optional)
+
+Sentinel can ask [Jev](https://typesafe.ai), TypeSafe's fast yes/no model, the 22 questions about every changed hunk in about half a second.
+
+- **Commit hook (Claude Code):** before `git commit`, `git push` and `gh pr create`, the plugin's hook scores the change with Jev and runs the line rules. Flagged rows go to the agent to read first. `sentinel:mode` sets `warn` (default), `block` or `off`. It never blocks when Jev is unreachable.
+- **Any agent:** `jev_triage.py [--staged | base]` in the skill folder does the same from a terminal.
+- **Setup:** `export TYPESAFE_API_KEY=...` in the shell that starts your agent (see `INSTALL.md`). Without a key, Sentinel uses the line rules only.
+- **Privacy:** each hunk is sent to TypeSafe. Strings that look like secrets are masked first, and `.env`, key and credential files are never sent.
+
+Tested on the same material as the line rules (`evals/jev_eval.py`):
+
+| | Undone real CVE fixes found | Risky single lines flagged | Safe lines wrongly flagged |
+| --- | --- | --- | --- |
+| Jev, threshold 0.5 | 9 / 10 | 88 / 96 | 23 / 63 |
+| Line rules | 0 / 10 | 96 / 96 | 0 / 63 |
+
+Jev finds real holes the rules miss; the rules are precise on patterns they know. Sentinel runs both. Jev's flags are leads, not findings.
 
 ## Install
 
@@ -66,6 +88,8 @@ Add `.claude/security-assurance/project.md` (see `example/project.md`): known-is
 | `tests/run_cases.sh` | 159 risky and safe lines across infra, roles, auth, tokens, AI prompts, HTML and forms. Every risky line is flagged in its own area, every safe line nowhere. |
 | `tests/sql_patterns.sh` | SQL built from strings in PHP, Node and Python is flagged; bound parameters are not. |
 | `tests/outside_headers.sh` | The outside check's header findings and counts. |
+| `tests/jev_offline.sh` | Secrets are masked and secret files are never sent to Jev; the hook stays quiet on other commands and falls back to the line rules without a key. |
+| `evals/jev_eval.py` | Jev against the line rules on the 159 test lines and the 10 CVE cases. Needs a key. |
 | `tests/outside_guard.sh` | The outside check refuses domains not listed exactly (a listed subdomain does not authorize its parent) and names that could be read as options. |
 | `evals/` | Real-fix test: 10 public CVE fixes undone, reviewed with and without Sentinel. Both found 10/10, so it does not yet show Sentinel finds more. |
 

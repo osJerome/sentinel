@@ -15,9 +15,9 @@ float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 
 vec4 rect(){ // head placement: xy origin, zw size, in pixels
-  bool wide=uRes.x>uRes.y*1.05;
-  float h=wide?uRes.y*1.02:uRes.y*.42; float w=h*uAspect;
-  vec2 c=wide?vec2(uRes.x*.72,uRes.y*.47):vec2(uRes.x*.5,uRes.y*.78);
+  bool wide=uRes.x>=1024.; // below this the page stacks: head on top, text under it (matches the lg: padding in App.tsx)
+  float h=wide?uRes.y*1.02:min(uRes.x*.9,420.); float w=h*uAspect;
+  vec2 c=wide?vec2(uRes.x*.72,uRes.y*.47):vec2(uRes.x*.5,uRes.y-12.-h*.5);
   return vec4(c-vec2(w,h)*.5,w,h);
 }
 float cut(float i,float v){ // jagged slice boundaries in head u

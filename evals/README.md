@@ -29,3 +29,18 @@ Question: does following the skill find more real bugs than a plain security rev
 - The model may recognise famous public CVEs.
 - The commit message was neutral, so the skill's git-history step could not show the guard came from a security fix.
 - Not tested: bugs that are introduced by added code, spread over several files, or hidden in an unrelated-looking change. That is where a checklist and history tracing should matter, and it is the next test.
+
+## Jev triage (14 Dec 2026)
+
+`jev_eval.py` asks Jev (`jev-1.14.0`) the 22 questions about each of the 159 test lines and about the undone fix in each of the 10 CVE cases, and compares with the line rules.
+
+| | Undone CVE fixes found | Risky lines flagged | Safe lines wrongly flagged |
+| --- | --- | --- | --- |
+| Jev, threshold 0.5 | 9 / 10 | 88 / 96 | 23 / 63 |
+| Jev, threshold 0.7 | not run | 72 / 96 | 8 / 63 |
+| Line rules | 0 / 10 | 96 / 96 | 0 / 63 |
+
+- The line rules and the 159 lines were written together, so their perfect score there is flattering. On real code they found none of the undone fixes.
+- Jev missed c01 (an auth bypass through a cache-key collision, top score 0.48).
+- Jev's false alarms are mostly safe lines that touch a sensitive topic, scored without the code around them.
+- Scores vary slightly between runs.

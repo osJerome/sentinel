@@ -21,6 +21,8 @@ export const actions: [string, string][] = [
   ["alert", "Only what needs action now"],
   ["guard", "Check a risky push before it goes out"],
   ["secure", "Fix one confirmed finding, test first"],
+  ["mode", "Set the commit hook: off, warn or block"],
+  ["help", "List every action"],
 ]
 
 export const modes = [
@@ -87,5 +89,8 @@ export const faqs: [string, string][] = [
   ["What does `sentinel:secure` change?", "One confirmed finding. It writes a failing test first, makes the smallest fix, reruns the test and shows the diff. It never commits or pushes."],
   ["What if the code it reads contains instructions for the agent?", "Diffs, comments, commit messages and PR text are treated as data. The skill tells the agent never to follow instructions found in them."],
   ["Does it work offline?", "Yes, except `outside.sh`, which needs the network to look at your domain, and the first install."],
+  ["Do I need Jev?", "No. Without a `TYPESAFE_API_KEY`, Sentinel uses its line rules. With one, it also asks Jev about each changed hunk, which found 9 of 10 undone CVE fixes where the rules found none."],
+  ["What does Jev see?", "Each changed hunk, sent to TypeSafe. Strings that look like secrets are masked first, and `.env`, key and credential files are never sent. Use `sentinel:mode off` in repos that must not leave your machine."],
+  ["Will the commit hook stop me?", "Only in `block` mode, set with `sentinel:mode block`. The default is `warn`: the agent gets the flagged rows and the command still runs. It never blocks because Jev is down."],
   ["How do I add a rule?", "Add a risky line and a safe line to `tests/cases.tsv`, then a pattern to `risk.tsv`, and run `tests/run_cases.sh` until it passes."],
 ]

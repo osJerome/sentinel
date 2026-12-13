@@ -61,14 +61,14 @@ export default function App() {
         <SlicedHead className="absolute inset-0 -z-10 h-full w-full" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-b from-transparent to-background" />
         <div className="mx-auto flex min-h-[min(88vh,860px)] max-w-5xl flex-col px-6 pb-16">
-          <div className="mt-auto max-w-xl space-y-8 pt-16">
+          <div className="mt-auto max-w-xl space-y-8 pt-[calc(min(90vw,420px)+1rem)] lg:pt-16">
             <h1 className="text-5xl leading-[1.02] font-semibold tracking-tight sm:text-7xl">Catch the hole before it ships.</h1>
             <p className="max-w-md text-neutral-300">A security skill for AI coding agents. It checks each change against 22 questions, flags risky lines and reads git history to find what broke. Read-only: it points, you fix.</p>
             <Tabs defaultValue={installs[0].tool} className="max-w-xl">
-              <TabsList className="h-auto flex-wrap">
-                {installs.map((i) => <TabsTrigger key={i.tool} value={i.tool} className="px-3">{i.tool}</TabsTrigger>)}
+              <TabsList variant="line" className="w-full justify-start overflow-x-auto border-b border-white/10 [scrollbar-width:none] max-sm:[mask-image:linear-gradient(to_right,black_80%,transparent)]">
+                {installs.map((i) => <TabsTrigger key={i.tool} value={i.tool} className="flex-none px-3 pb-2">{i.tool}</TabsTrigger>)}
               </TabsList>
-              <div className="min-h-44 sm:min-h-36">{/* tallest panel's height, so switching tabs never moves the hero */}
+              <div className="min-h-44 sm:min-h-36">
               {installs.map((i) => (
                 <TabsContent key={i.tool} value={i.tool} className="space-y-2 pt-2">
                   {i.lines.map((l) => <CopyLine key={l} line={l} />)}
@@ -127,9 +127,9 @@ export default function App() {
 
         <Section n="03" title="What it checks">
           <Tabs defaultValue="checklist">
-            <TabsList>
-              <TabsTrigger value="checklist" className="px-3">Checklist</TabsTrigger>
-              <TabsTrigger value="rules" className="px-3">Pattern scan</TabsTrigger>
+            <TabsList variant="line" className="border-b">
+              <TabsTrigger value="checklist" className="flex-none px-3 pb-2">Checklist</TabsTrigger>
+              <TabsTrigger value="rules" className="flex-none px-3 pb-2">Pattern scan</TabsTrigger>
             </TabsList>
             <TabsContent value="checklist" className="pt-4">
               <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
@@ -198,6 +198,20 @@ export default function App() {
             <Card><CardHeader><CardDescription>Found with Sentinel</CardDescription><CardTitle className="text-4xl">10 / 10</CardTitle></CardHeader></Card>
             <Card><CardHeader><CardDescription>Found without it</CardDescription><CardTitle className="text-4xl">10 / 10</CardTitle></CardHeader></Card>
             <Card><CardHeader><CardDescription>Extra tokens per review</CardDescription><CardTitle className="text-4xl">+11%</CardTitle></CardHeader></Card>
+          </div>
+          <div className="rounded-xl border p-5">
+            <p className="font-medium">With Jev on every commit</p>
+            <p className="mt-1 text-sm text-muted-foreground"><Txt>The commit hook asks Jev the 22 questions about each changed hunk. On the same 10 undone fixes:</Txt></p>
+            <div className="mt-4 space-y-2">
+              {([["Jev", 9], ["Line rules", 0]] as const).map(([who, n]) => (
+                <div key={who} className="grid grid-cols-[6rem_1fr_3rem] items-center gap-3 text-sm">
+                  <span>{who}</span>
+                  <div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-emerald-500" style={{ width: `${n * 10}%` }} /></div>
+                  <span className="font-mono text-muted-foreground">{n}/10</span>
+                </div>
+              ))}
+            </div>
+            <p className="mt-3 text-sm text-muted-foreground">Jev also flags about a third of safe one-line changes, so its scores are leads to read, not findings. Sentinel runs both.</p>
           </div>
           <p className="max-w-3xl text-muted-foreground"><Txt>A removed guard is easy to spot in a diff, so both runs caught all ten. This test shows Sentinel stays out of the way. It doesn't show that it finds more. Next up: bugs that come in through new code. Method and scripts are in `evals/`.</Txt></p>
         </Section>

@@ -49,3 +49,21 @@ Cursor reads `~/.cursor/skills` (personal) and `.cursor/skills` (project). That 
 git clone --depth 1 https://github.com/osJerome/sentinel /tmp/sentinel
 mkdir -p ~/.cursor/skills && cp -r /tmp/sentinel/plugins/sentinel/skills/security-assurance ~/.cursor/skills/
 ```
+
+## Jev (optional, any agent)
+
+Get a key from TypeSafe and make it visible to your agent:
+
+```
+export TYPESAFE_API_KEY=your-key        # in ~/.zshrc or ~/.bashrc, then restart the agent
+```
+
+In Claude Code you can instead add it under `"env"` in `~/.claude/settings.json`. Never commit the key.
+
+Check it works from a repo with staged changes:
+
+```
+python3 ~/.claude/plugins/cache/sentinel/sentinel/*/skills/security-assurance/jev_triage.py --staged
+```
+
+(For other agents, run `jev_triage.py` from wherever you copied the skill folder.)

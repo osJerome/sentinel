@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0
+- Jev triage: `jev_triage.py` asks Jev the 22 questions about each changed hunk, with secrets masked and secret files never sent. Found 9 of 10 undone CVE fixes; the line rules found 0.
+- Claude Code hook before `git commit`, `git push` and `gh pr create`: Jev plus the line rules, warn by default, `sentinel:mode` for off, warn or block. Falls back to the line rules without a key and never blocks on Jev being down.
+- `sentinel:help`, `sentinel:mode`, and one output contract for every action (findings, verdict, level).
+
 ## 0.5.0
 - Checklist grows to 22 questions: model output trusted as code (19), other ways around an access check (20), sessions that outlive logout and account-revealing login errors (21), interception and flooding (22). Rows 6, 8 and 10 now cover frontend env secrets, stack traces, retrieval poisoning and AI cost caps.
 - 12 new risky-line rules and 31 test lines (159 in total).
