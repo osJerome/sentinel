@@ -7,6 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Separator } from "@/components/ui/separator"
 import { areas, checklist, faqs, modes } from "@/data"
+import { Dither } from "@/components/dither"
 
 const REPO = "https://github.com/osJerome/sentinel"
 const install = "/plugin marketplace add osJerome/sentinel\n/plugin install sentinel@sentinel"
@@ -28,9 +29,10 @@ export default function App() {
         <Button render={<a href={REPO} />} variant="outline" size="sm">GitHub</Button>
       </header>
 
-      <section className="space-y-6">
+      <section className="relative isolate space-y-6">
+        <Dither mode="face" className="pointer-events-none absolute -right-6 -top-10 -z-10 hidden h-[460px] w-[380px] text-foreground/45 md:block" />
         <Badge variant="secondary">Claude Code plugin · MIT</Badge>
-        <h1 className="max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">Security review that reads your diff and your git history.</h1>
+        <h1 className="max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">Security review that reads your diff and your git history.</h1>
         <p className="max-w-2xl text-lg text-muted-foreground">Sentinel asks 18 questions of a change, flags unsafe-looking lines, and traces what broke through git. It reports. It never fixes, commits or calls live systems.</p>
         <Card className="max-w-2xl">
           <CardHeader>
@@ -45,7 +47,8 @@ export default function App() {
         <p className="text-sm text-muted-foreground">Then ask: “security check this PR”, “is this safe”, “what broke”.</p>
       </section>
 
-      <section className="space-y-6">
+      <section className="relative isolate space-y-6">
+        <Dither mode="waves" className="pointer-events-none absolute inset-x-0 -inset-y-8 -z-10 h-[calc(100%+4rem)] w-full text-foreground/10" />
         <h2 className="text-2xl font-semibold tracking-tight">Five modes</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {modes.map((m) => (
@@ -82,7 +85,8 @@ export default function App() {
         </Tabs>
       </section>
 
-      <section className="space-y-6">
+      <section className="relative isolate space-y-6">
+        <Dither mode="radar" className="pointer-events-none absolute -right-6 -top-16 -z-10 h-72 w-72 text-foreground/20" />
         <h2 className="text-2xl font-semibold tracking-tight">Tested on real fixes</h2>
         <div className="grid gap-4 sm:grid-cols-3">
           <Card><CardHeader><CardDescription>Public CVE fixes undone</CardDescription><CardTitle className="text-4xl">10</CardTitle></CardHeader></Card>
