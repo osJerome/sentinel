@@ -21,7 +21,6 @@ jobs:
     env:
       TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      BENCH_DIR: ${{ runner.temp }}/bench
       ACTION_BUDGET: '25'
     steps:
       - uses: actions/checkout@v4
@@ -30,6 +29,8 @@ jobs:
           node-version: 22
       - run: npm install -g @anthropic-ai/claude-code
       - run: evals/run_all.sh --full | tee full-results.txt
+        env:
+          BENCH_DIR: ${{ runner.temp }}/bench
       - uses: actions/upload-artifact@v4
         if: always()
         with:
