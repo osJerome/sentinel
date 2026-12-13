@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Separator } from "@/components/ui/separator"
 import { areas, checklist, faqs, modes } from "@/data"
-import { Dither } from "@/components/dither"
+import { SlicedHead } from "@/components/sliced-head"
 
 const REPO = "https://github.com/osJerome/sentinel"
 const install = "/plugin marketplace add osJerome/sentinel\n/plugin install sentinel@sentinel"
@@ -23,32 +23,31 @@ function Copy() {
 
 export default function App() {
   return (
-    <main className="mx-auto max-w-5xl space-y-16 px-6 pt-12">
-      <header className="flex items-center justify-between">
-        <span className="text-lg font-semibold tracking-tight">Sentinel</span>
-        <Button render={<a href={REPO} />} variant="outline" size="sm">GitHub</Button>
-      </header>
-
-      <section className="relative isolate space-y-6">
-        <Dither mode="face" className="pointer-events-none absolute -right-6 -top-10 -z-10 hidden h-[460px] w-[380px] text-foreground/80 md:block" />
-        <Badge variant="secondary">Claude Code plugin · MIT</Badge>
-        <h1 className="max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">Security review that reads your diff and your git history.</h1>
-        <p className="max-w-2xl text-lg text-muted-foreground">Sentinel asks 18 questions of a change, flags unsafe-looking lines, and traces what broke through git. It reports. It never fixes, commits or calls live systems.</p>
-        <Card className="max-w-2xl">
-          <CardHeader>
-            <CardTitle>Install</CardTitle>
-            <CardDescription>Two commands in Claude Code.</CardDescription>
-          </CardHeader>
-          <CardContent className="flex items-start justify-between gap-4">
-            <pre className="overflow-x-auto text-sm leading-relaxed"><code>{install}</code></pre>
-            <Copy />
-          </CardContent>
-        </Card>
-        <p className="text-sm text-muted-foreground">Then ask: “security check this PR”, “is this safe”, “what broke”.</p>
-      </section>
-
-      <section className="relative isolate space-y-6">
-        <Dither mode="waves" className="pointer-events-none absolute inset-x-0 -inset-y-8 -z-10 h-[calc(100%+4rem)] w-full text-foreground/15" />
+    <>
+    <section className="relative isolate min-h-[92vh] overflow-hidden bg-[#0a0c0b] text-neutral-100">
+      <SlicedHead className="absolute inset-0 -z-10 h-full w-full" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-b from-transparent to-background" />
+      <div className="mx-auto flex min-h-[92vh] max-w-5xl flex-col px-6 pt-10 pb-16">
+        <header className="flex items-center justify-between">
+          <span className="text-sm font-medium tracking-[0.3em] uppercase">Sentinel</span>
+          <Button render={<a href={REPO} />} variant="outline" size="sm" className="bg-black/70 backdrop-blur">GitHub</Button>
+        </header>
+        <div className="mt-auto max-w-xl space-y-8 pt-24">
+          <p className="text-xs font-medium tracking-[0.35em] text-neutral-400 uppercase">Security<br />review</p>
+          <h1 className="stipple text-5xl leading-[1.02] font-semibold tracking-tight sm:text-7xl">Reads your diff. Reads your history.</h1>
+          <p className="max-w-md text-neutral-300">A Claude Code plugin that asks 18 questions of a change, flags unsafe-looking lines and traces what broke through git. It reports. It never fixes, commits or calls live systems.</p>
+          <Card className="max-w-md bg-black/60 backdrop-blur">
+            <CardHeader><CardTitle>Install</CardTitle><CardDescription>Two commands in Claude Code.</CardDescription></CardHeader>
+            <CardContent className="flex items-start justify-between gap-4">
+              <pre className="min-w-0 overflow-x-auto text-sm leading-relaxed"><code>{install}</code></pre>
+              <Copy />
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </section>
+    <main className="mx-auto max-w-5xl space-y-16 px-6 py-16">
+      <section className="space-y-6">
         <h2 className="text-2xl font-semibold tracking-tight">Five modes</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {modes.map((m) => (
@@ -85,8 +84,7 @@ export default function App() {
         </Tabs>
       </section>
 
-      <section className="relative isolate space-y-6">
-        <Dither mode="radar" className="pointer-events-none absolute -right-6 -top-16 -z-10 h-72 w-72 text-foreground/35" />
+      <section className="space-y-6">
         <h2 className="text-2xl font-semibold tracking-tight">Tested on real fixes</h2>
         <div className="grid gap-4 sm:grid-cols-3">
           <Card><CardHeader><CardDescription>Public CVE fixes undone</CardDescription><CardTitle className="text-4xl">10</CardTitle></CardHeader></Card>
@@ -106,10 +104,10 @@ export default function App() {
       </section>
 
       <Separator />
-      <footer className="relative isolate -mx-6 flex justify-between px-6 pt-4 pb-28 text-sm text-muted-foreground">
-        <Dither mode="fire" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40 w-full text-foreground/70" />
-        <span>MIT licensed</span><a className="underline" href={REPO}>osJerome/sentinel</a>
+      <footer className="flex justify-between pb-10 text-sm text-muted-foreground">
+        <span>MIT licensed · Head: Marble portrait of Caracalla, The Met, CC0</span><a className="underline" href={REPO}>osJerome/sentinel</a>
       </footer>
     </main>
+    </>
   )
 }
