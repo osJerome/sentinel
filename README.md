@@ -5,7 +5,7 @@ A Claude Code skill that reviews a change, sweeps an area, re-checks known holes
 ## Install
 
 ```
-/plugin marketplace add <owner>/security-assurance
+/plugin marketplace add osJerome/security-assurance
 /plugin install security-assurance@security-assurance
 ```
 
