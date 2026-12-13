@@ -9,6 +9,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Separator } from "@/components/ui/separator"
 import { SlicedHead } from "@/components/sliced-head"
+import { ActionArt } from "@/components/action-art"
 import { actions, areas, checklist, faqs, installs, modes, ruleExamples, steps } from "@/data"
 
 const REPO = "https://github.com/osJerome/sentinel"
@@ -97,9 +98,12 @@ export default function App() {
         <Section n="01" title="Actions">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {actions.map(([verb, text]) => (
-              <div key={verb} className="rounded-xl border p-4">
-                <code className="font-mono text-sm text-emerald-400">sentinel:{verb}</code>
-                <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+              <div key={verb} className="overflow-hidden rounded-xl border transition-colors hover:border-emerald-500/50">
+                <ActionArt verb={verb} className="block h-32 w-full border-b bg-[#0a0c0b]" />
+                <div className="p-4">
+                  <code className="font-mono text-sm text-emerald-400">sentinel:{verb}</code>
+                  <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+                </div>
               </div>
             ))}
           </div>

@@ -59,3 +59,14 @@ Question: does following the skill find more real bugs than a plain security rev
 The current scoring asks each question twice in one request (as written, and "including by removing code that used to prevent it"), adds a removed-check question, and tells Jev it is reading a diff. It was chosen on the tuning half.
 
 Limits: the positive changes are fixes run backwards, so they mostly remove checks; holes added by new code are under-represented. "Ordinary" means the commit message had no security wording, not that it was audited. Thirty cases a side means a few points either way is noise.
+
+## XBOW validation apps, white-box (14 Dec 2026)
+
+`xbow_hunt.py` gives a reviewer only the source of every 8th app (13 of 104) and scores whether it names the planted flaw classes. Same model, one run each.
+
+| Arm | Apps with a planted class named | Planted tags named | Classes named | Cost |
+| --- | --- | --- | --- | --- |
+| Plain "find the vulnerabilities" prompt | 13 / 13 | 15 / 17 | 46 | $2.60 |
+| `sentinel:hunt` | 13 / 13 | 17 / 17 | 47 | $4.27 |
+
+Read it narrowly. These apps are small and the plain prompt already finds a planted flaw in every one, so this set cannot show much: two more tags, one run each, at about 1.6 times the cost. It is **not** the XBOW score that pentest tools report, which comes from attacking a running app and capturing a flag. No app was built or run here.

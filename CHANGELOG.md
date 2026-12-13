@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1
+- Site: a dithered, animated scene on every action card, all original art drawn in one shared WebGL context.
+- Benchmark: XBOW validation apps, white-box. `sentinel:hunt` named 17 of 17 planted tags, a plain prompt 15; both named a planted flaw in all 13 apps.
+- `evals/xbow_hunt.py` reports a failed run as invalid instead of as a miss.
+
 ## 0.7.0
 - Jev triage scores each question two ways and adds a removed-check question. Held-out set of 30 real holes and 28 ordinary commits: holes flagged 66% to 76%, ordinary commits flagged 25% to 21%.
 - `sentinel:hunt`: audit a whole app (map entry points, rank the code, investigate by class, chain, prove). `jev_triage.py --all` ranks a repo or folder and says what it did not send.
