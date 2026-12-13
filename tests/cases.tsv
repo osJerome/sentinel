@@ -1,0 +1,128 @@
+infra	bad	APP_DEBUG=true
+infra	bad	  debug: true,
+infra	bad	cidr_blocks = ["0.0.0.0/0"]
+infra	bad	const agent = new https.Agent({ rejectUnauthorized: false })
+infra	bad	requests.get(url, verify=False)
+infra	bad	res.setHeader("Access-Control-Allow-Origin", "*")
+infra	bad	    privileged: true
+infra	bad	      - "5432:5432"
+infra	bad	USER root
+infra	bad	const server = new ApolloServer({ introspection: true, graphiql: true })
+infra	good	APP_DEBUG=false
+infra	good	      - "127.0.0.1:5432:5432"
+infra	good	res.setHeader("Access-Control-Allow-Origin", allowedOrigin)
+infra	good	const agent = new https.Agent({ rejectUnauthorized: true })
+infra	good	USER node
+infra	good	const debug = process.env.NODE_ENV !== 'production'
+roles	bad	const user = await User.create({ role: req.body.role })
+roles	bad	isAdmin = req.body.isAdmin
+roles	bad	$role = $args['role'];
+roles	bad	$userId = $request->input('user_id');
+roles	bad	return Pulse::findOrFail($args['id']);
+roles	bad	await User.update(req.body)
+roles	good	const role = user.role
+roles	good	return $user->organizations()->findOrFail($args['id']);
+roles	good	const userId = ctx.auth.userId
+roles	good	if ($user->can('update', $pulse)) {
+auth	bad	const claims = jwt.decode(token)
+auth	bad	claims = jwt.decode(token, options={"verify_signature": False})
+auth	bad	jwt.verify(token, key, { algorithms: ['none'] })
+auth	bad	if (password == stored) {
+auth	bad	$hash = md5($password);
+auth	bad	jwt.verify(token, key, { ignoreExpiration: true })
+auth	good	jwt.verify(token, key, { audience: 'api', algorithms: ['RS256'] })
+auth	good	claims = jwt.decode(token, key, algorithms=["RS256"], audience="api")
+auth	good	if (!hash_equals($stored, $hash)) {
+auth	good	const ok = await bcrypt.compare(input, hashed)
+tokens	bad	const key = "AKIAIOSFODNN7EXAMPLE"
+tokens	bad	const apiKey = "sk-abcdefghijklmnopqrstuvwxyz123456"
+tokens	bad	password: "Sup3rS3cretValue99"
+tokens	bad	localStorage.setItem('access_token', token)
+tokens	bad	fetch(`/api/file?token=${token}`)
+tokens	bad	const resetToken = Math.random().toString(36)
+tokens	bad	jwt.sign(payload, key, { expiresIn: '365d' })
+tokens	bad	console.log("auth", token)
+tokens	bad	Log::info('login', ['x' => $token]);
+tokens	good	const apiKey = process.env.API_KEY
+tokens	good	jwt.sign(payload, key, { expiresIn: '15m' })
+tokens	good	const t = crypto.randomBytes(32).toString('hex')
+tokens	good	console.log("user", userId)
+tokens	good	password: process.env.DB_PASSWORD
+ai	bad	const prompt = "Summarise: " + req.body.text
+ai	bad	content: `Reply to ${email.body}`
+ai	bad	prompt = f"Summarize: {user_input}"
+ai	bad	{ role: 'system', content: req.body.instructions }
+ai	bad	const agent = { autoApprove: true }
+ai	bad	run_tool(call, skip_confirm=True)
+ai	bad	const cfg = { requireConfirmation: false, bypassPermissions: true }
+ai	good	content: wrapUntrusted(email.body)
+ai	good	prompt = SUMMARY_PROMPT
+ai	good	messages = [{"role": "user", "content": text}]
+ai	good	const agent = { autoApprove: false }
+html	bad	<div dangerouslySetInnerHTML={{ __html: html }} />
+html	bad	el.innerHTML = message
+html	bad	<p v-html="comment"></p>
+html	bad	{!! $post->body !!}
+html	bad	<a href={url}>open</a>
+html	bad	<a href="javascript:run()">x</a>
+html	bad	<Markdown rehypePlugins={[rehypeRaw]}>{text}</Markdown>
+html	bad	document.write(name)
+html	good	<div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(html) }} />
+html	good	el.textContent = message
+html	good	{{ $post->body }}
+html	good	<a href={safeHref(url)}>open</a>
+html	good	<a href="/settings">Settings</a>
+html	good	<Markdown rehypePlugins={[rehypeSanitize]}>{text}</Markdown>
+forms	bad	protected $guarded = [];
+forms	bad	$user = User::create($request->all());
+forms	bad	const u = await User.create(req.body)
+forms	bad	csrf: false
+forms	bad	<input type="file" accept="*/*" />
+forms	bad	<input name="password" type="text" />
+forms	bad	const upload = multer({ dest: 'uploads/' })
+forms	bad	Object.assign(user, req.body)
+forms	good	protected $fillable = ['name', 'email'];
+forms	good	const u = await User.create(pick(req.body, ['name', 'email']))
+forms	good	<input type="password" name="password" />
+forms	good	<input type="file" accept="image/png,image/jpeg" />
+forms	good	csrf: true
+infra	bad	app.run(debug=True)
+infra	bad	DEBUG = True
+infra	bad	    add_header Access-Control-Allow-Origin *;
+infra	bad	  hostNetwork: true
+infra	bad	      allowPrivilegeEscalation: true
+infra	bad	curl -k https://internal.example.com/health
+infra	good	app.run(debug=False)
+infra	good	DEBUG = False
+infra	good	app.use(cors({ origin: ['https://app.example.com'] }))
+infra	good	      allowPrivilegeEscalation: false
+roles	bad	role = request.json['role']
+roles	bad	$user->role = $request->role;
+roles	good	role = current_user.role
+auth	bad	jwt.sign(payload, 'secret')
+auth	bad	    if user.password == password:
+auth	bad	digest = hashlib.md5(password.encode()).hexdigest()
+auth	good	jwt.sign(payload, process.env.JWT_SECRET)
+auth	good	if bcrypt.checkpw(password, stored):
+tokens	bad	api_key = "abcd1234efgh5678ijkl"
+tokens	bad	res.cookie('token', jwt)
+tokens	good	res.cookie('token', jwt, { httpOnly: true, secure: true })
+tokens	good	api_key = os.environ["API_KEY"]
+ai	bad	messages.append({"role": "system", "content": user_text})
+ai	bad	system_prompt = BASE + request.json["instructions"]
+ai	good	system_prompt = SYSTEM_PROMPT
+ai	good	messages.append({"role": "user", "content": user_text})
+html	bad	<div dangerouslySetInnerHTML={{__html: marked(text)}} />
+html	bad	el.innerHTML = `<b>${name}</b>`
+html	bad	window.location = returnTo
+html	bad	el.insertAdjacentHTML('beforeend', msg)
+html	good	<div dangerouslySetInnerHTML={{ __html: marked(DOMPurify.sanitize(text)) }} />
+html	good	el.innerHTML = ''
+html	good	<div dangerouslySetInnerHTML={{ __html: '' }} />
+html	good	window.location = '/home'
+forms	bad	@csrf_exempt
+forms	bad	    fields = '__all__'
+forms	bad	res.sendFile(req.params.file)
+forms	bad	const p = path.join(UPLOADS, req.query.name)
+forms	good	    fields = ['name', 'email']
+forms	good	res.sendFile(path.join(ROOT, safeName))

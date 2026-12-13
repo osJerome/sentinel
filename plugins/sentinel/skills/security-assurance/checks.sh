@@ -23,6 +23,19 @@ run() { # file label
     printf '%s\n' "$out" | head -20 | cut -c1-200
   done < "$1"
 }
+risk() { # high-precision unsafe forms, with an optional "unless" column
+  local any=0 area pat un out
+  while IFS=$'\t' read -r area pat un; do
+    out=$(git grep --untracked -nIE -e "$pat" -- "${files[@]}"); rc=$?
+    [ $rc -gt 1 ] && { echo "risk $area: SEARCH FAILED" >&2; exit 2; }
+    [ -n "$un" ] && out=$(printf '%s\n' "$out" | grep -vE -e "$un")
+    [ -z "$out" ] && continue
+    any=1; echo "RISK $area: $(printf '%s\n' "$out" | wc -l | tr -d ' ') unsafe-looking lines"; printf '%s\n' "$out" | head -10 | cut -c1-200
+  done < "$dir/risk.tsv"
+  [ $any = 0 ] && echo "RISK: no unsafe-looking lines (still read the diff)"
+}
+echo "== Unsafe-looking lines (read these first)"; risk
+echo "== Places to read, by checklist row"
 run "$dir/patterns.tsv" ""
 [ -f .claude/security-assurance/patterns.tsv ] && run .claude/security-assurance/patterns.tsv " (project)"
 exit 0

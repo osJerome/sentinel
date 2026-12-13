@@ -18,6 +18,10 @@ Then ask: "security check this PR", "is this safe", "security sweep of the billi
 - Instructions, not a lock. Anything that must never regress needs a test in CI.
 - Not tested: whether Claude finds more real bugs with it than without.
 
+## Test loop
+
+`tests/run_cases.sh` runs 128 unsafe and safe example lines across infra, roles, authentication, tokens, AI prompts, unsafe HTML and forms. Every unsafe line must be flagged in its own area and every safe line must be flagged nowhere. Add a case when a real miss or false alarm turns up, fix `risk.tsv` until it passes, and keep the case. `tests/sql_patterns.sh` does the same for SQL.
+
 ## History mode
 
 Ask "what broke", "why is prod down" or "trace this". It reads git history to find the change that caused it, even when that change looks unrelated (a frontend push that bumps a dependency or edits shared config), and follows reverts and repeated fixes to the root cause. `history.sh` lists the shared surfaces a change touches, recent security or revert commits per file, and open TODO notes.

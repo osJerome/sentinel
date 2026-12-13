@@ -1,0 +1,36 @@
+infra	(APP_)?(DEBUG|[Dd]ebug)[[:space:]]*[=:][[:space:]]*["']?([Tt]rue|1)["']?([[:space:]]|,|$)
+infra	0\.0\.0\.0/0
+infra	rejectUnauthorized[[:space:]]*:[[:space:]]*false|verify[[:space:]]*=[[:space:]]*False|NODE_TLS_REJECT_UNAUTHORIZED[[:space:]]*=[[:space:]]*["']?0|StrictHostKeyChecking[[:space:]]+no|ssl_?verify["']?[[:space:]]*[:=][[:space:]]*(false|False|0)
+infra	Access-Control-Allow-Origin["':,[:space:]]*\*|origin[[:space:]]*:[[:space:]]*["']\*["']
+infra	privileged:[[:space:]]*true|chmod[[:space:]]+(-R[[:space:]]+)?777|^USER[[:space:]]+root
+infra	["'](5432|3306|6379|27017|9200|11211):[0-9]+["']
+infra	(graphiql|introspection|playground)["']?[[:space:]]*[:=][[:space:]]*(true|True)
+roles	role[[:space:]]*[:=][[:space:]]*(req|request)\.(body|params|query)|is_?[Aa]dmin[[:space:]]*[:=][[:space:]]*(req|request)\.
+roles	\$args\['(role|user_id|sender_id)'\]|\$request->(input|get)\(['"](role|is_admin|user_id)['"]\)
+roles	::(find|findOrFail)\(\$(args|input|request)|(User|Account)\.(update|create|findByIdAndUpdate)\((req|request)\.(body|params)
+auth	jwt\.decode\([a-zA-Z_.]+\)|verify_signature["']?[[:space:]]*:[[:space:]]*False|jwt\.decode\(.*verify[[:space:]]*=[[:space:]]*False|algorithms?["']?[[:space:]]*[:=][[:space:]]*\[?["']none
+auth	(md5|sha1)\([^)]*[Pp]ass|[Pp]assword[[:space:]]*(==|===)[[:space:]]|ignoreExpiration["']?[[:space:]]*:[[:space:]]*true
+tokens	AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|xox[bp]-[A-Za-z0-9-]{10,}|Bearer[[:space:]]+[A-Za-z0-9._-]{30,}
+tokens	(passwd|password|secret|api_?key)["']?[[:space:]]*[:=][[:space:]]*["'][A-Za-z0-9/+_-]{12,}["']
+tokens	(localStorage|sessionStorage)\.setItem\(["'][^"']*(token|jwt|secret)|[?&](token|access_token|api_key)=\$\{
+tokens	Math\.random\(\)[^;]*([Tt]oken|[Ss]ecret|[Kk]ey)|([Tt]oken|[Ss]ecret)[^;]*Math\.random\(\)|expiresIn["']?[[:space:]]*:[[:space:]]*["']?[0-9]{3,}d
+tokens	(console\.(log|error)|Log::[a-z]+|logger\.[a-z]+|print)\([^)]*([Tt]oken|[Ss]ecret)
+ai	(content|prompt|system)[^;]*(\+|\$\{)[[:space:]]*\(?(req\.body|request\.|email\.body|message\.(text|body)|user_?input|doc(ument)?\.text)
+ai	f["'][^"']*\{(user_?input|email_?body|message|document)\}|role["']?[[:space:]]*:[[:space:]]*["']system["'][^}]*(req\.|user_?input|email\.)
+ai	autoApprove["']?[[:space:]]*:[[:space:]]*true|skip_?confirm(ation)?[[:space:]]*[:=][[:space:]]*(true|True)|bypassPermissions|require_?confirm(ation)?[[:space:]]*[:=][[:space:]]*(false|False)
+html	href=\{[a-zA-Z_.]*(url|Url|link|Link|href)[a-zA-Z_.]*\}
+forms	csrf["']?[[:space:]]*[:=][[:space:]]*(false|False)|\$guarded[[:space:]]*=[[:space:]]*\[[[:space:]]*\]|::create\(\$request->all\(\)\)|\.(create|insert)\((req|request)\.body\)|Object\.assign\([a-zA-Z_.]+,[[:space:]]*req\.body
+forms	accept=["']\*/\*["']|multer\(\{[[:space:]]*dest|name=["']password["'][^>]*type=["']text|type=["']text["'][^>]*name=["']password["']
+html	__html[[:space:]]*:	[Ss]anitiz|DOMPurify|purify|escapeHtml|rehypeSanitize|__html[[:space:]]*:[[:space:]]*(''|\"\"|null)
+html	\.(inner|outer)HTML[[:space:]]*\+?=	[Ss]anitiz|DOMPurify|purify|escapeHtml|rehypeSanitize|HTML[[:space:]]*=[[:space:]]*(''|\"\")
+html	insertAdjacentHTML\(|document\.write\(
+html	rehypeRaw	[Ss]anitiz|DOMPurify|purify|escapeHtml|rehypeSanitize
+html	v-html=|bypassSecurityTrustHtml|\|[[:space:]]*safe[[:space:]]*\}|\{!![[:space:]]|javascript:
+html	(window\.)?location(\.href)?[[:space:]]*=[[:space:]]*(req|params|query|url|next|redirect|returnTo)
+tokens	res\.cookie\(["\'](token|session|jwt|sid)["\']	httpOnly
+auth	jwt\.(sign|verify)\([^,]+,[[:space:]]*["\'][^"\']{1,20}["\']
+infra	(^|[[:space:]])curl[[:space:]].*(-k|--insecure)([[:space:]]|$)|hostNetwork:[[:space:]]*true|allowPrivilegeEscalation:[[:space:]]*true|app\.run\(.*debug=True|add_header[[:space:]]+Access-Control-Allow-Origin[[:space:]]+\*
+roles	(role|is_?admin)[[:space:]]*=[[:space:]]*(\$request->(role|is_admin)|request\.(json|form|data|POST|GET)(\[|\.|\())
+ai	role["\']?[[:space:]]*:[[:space:]]*["\']system["\'][^}]*(user_(text|message|msg|query)|request\.(json|form|args))|system_?prompt[[:space:]]*\+?=.*(user_?input|request\.(json|form|args)|req\.body)
+forms	csrf_exempt|WTF_CSRF_ENABLED[[:space:]]*=[[:space:]]*False|fields[[:space:]]*=[[:space:]]*["\']__all__["\']
+forms	(sendFile|readFile|readFileSync|createReadStream)\((req|request)\.|path\.join\([^)]*(req|request)\.(params|query|body)

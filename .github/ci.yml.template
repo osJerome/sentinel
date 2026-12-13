@@ -1,0 +1,15 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: tests/sql_patterns.sh
+      - run: tests/run_cases.sh
+      - run: python3 -m json.tool .claude-plugin/marketplace.json >/dev/null && python3 -m json.tool plugins/sentinel/.claude-plugin/plugin.json >/dev/null
