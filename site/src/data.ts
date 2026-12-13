@@ -1,31 +1,23 @@
+import { Database, GitCompareArrows, Globe, History, ListChecks, ScanSearch, Split, Target, Undo2 } from "lucide-react"
+
 // Text wrapped in `backticks` renders as inline code.
+const CLONE = "git clone --depth 1 https://github.com/osJerome/sentinel /tmp/sentinel"
+const COPY = "mkdir -p ~/.agents/skills && cp -r /tmp/sentinel/plugins/sentinel/skills/security-assurance ~/.agents/skills/"
 export const installs: { tool: string; note: string; lines: string[] }[] = [
-  {
-    tool: "Claude Code",
-    note: "Run in Claude Code. Tested.",
-    lines: ["/plugin marketplace add osJerome/sentinel", "/plugin install sentinel@sentinel"],
-  },
-  {
-    tool: "Copilot · Gemini · OpenCode",
-    note: "All three read skills from `~/.agents/skills`, per their docs. Run in a terminal.",
-    lines: [
-      "git clone --depth 1 https://github.com/osJerome/sentinel /tmp/sentinel",
-      "mkdir -p ~/.agents/skills && cp -r /tmp/sentinel/plugins/sentinel/skills/security-assurance ~/.agents/skills/",
-    ],
-  },
-  {
-    tool: "Other agents",
-    note: "Codex, Cursor and others: copy the folder into the agent's own skills folder. Not tested yet.",
-    lines: ["git clone --depth 1 https://github.com/osJerome/sentinel /tmp/sentinel", "cp -r /tmp/sentinel/plugins/sentinel/skills/security-assurance <your agent's skills folder>"],
-  },
+  { tool: "Claude Code", note: "Run inside Claude Code. Tested.", lines: ["/plugin marketplace add osJerome/sentinel", "/plugin install sentinel@sentinel"] },
+  { tool: "Gemini CLI", note: "Run in a terminal and answer `y` at the prompt. Tested: `gemini skills list` shows it.", lines: ["gemini skills install https://github.com/osJerome/sentinel --path plugins/sentinel/skills/security-assurance"] },
+  { tool: "Copilot CLI", note: "Run in a terminal. Tested: `copilot skill list` shows it under personal skills.", lines: [CLONE, COPY] },
+  { tool: "OpenCode", note: "OpenCode's docs say it reads `~/.agents/skills`. Not tested yet.", lines: [CLONE, COPY] },
+  { tool: "Codex", note: "Not tested yet. Copy the folder into the skills folder your Codex version reads.", lines: [CLONE, "cp -r /tmp/sentinel/plugins/sentinel/skills/security-assurance <codex skills folder>"] },
+  { tool: "Cursor", note: "Not tested yet. Copy the folder into the skills folder your Cursor version reads.", lines: [CLONE, "cp -r /tmp/sentinel/plugins/sentinel/skills/security-assurance <cursor skills folder>"] },
 ]
 
 export const modes = [
-  { icon: "GitCompareArrows", name: "Check a change", text: "Runs 18 questions against a diff or PR. Each one ends as ok, finding or not checked." },
-  { icon: "ScanSearch", name: "Sweep an area", text: "Follows one area from input to effect, then lists what it did not read." },
-  { icon: "ListChecks", name: "Open items", text: "Re-checks known holes against today's code. A closed PR doesn't count as fixed." },
-  { icon: "Globe", name: "Outside view", text: "What a stranger can see: hosts, DNS, TLS, headers and debug pages." },
-  { icon: "History", name: "History", text: "Finds the change that broke production, including ones that look unrelated." },
+  { icon: GitCompareArrows, name: "Check a change", text: "Runs 18 questions against a diff or PR. Each one ends as ok, finding or not checked." },
+  { icon: ScanSearch, name: "Sweep an area", text: "Follows one area from input to effect, then lists what it did not read." },
+  { icon: ListChecks, name: "Open items", text: "Re-checks known holes against today's code. A closed PR doesn't count as fixed." },
+  { icon: Globe, name: "Outside view", text: "What a stranger can see: hosts, DNS, TLS, headers and debug pages." },
+  { icon: History, name: "History", text: "Finds the change that broke production, including ones that look unrelated." },
 ] as const
 
 export const checklist: [string, string][] = [
@@ -54,17 +46,17 @@ export const areas: [string, number, number][] = [
 ]
 
 export const ruleExamples: { line: string; area: string; flagged: boolean; why: string }[] = [
-  { line: "el.innerHTML = msg", area: "HTML", flagged: true, why: "Raw HTML from a variable" },
-  { line: "el.innerHTML = DOMPurify.sanitize(msg)", area: "HTML", flagged: false, why: "Matches the safe form" },
-  { line: "const claims = jwt.decode(token)", area: "Auth", flagged: true, why: "Token read without a signature check" },
-  { line: "requests.get(url, verify=False)", area: "Infra", flagged: true, why: "Certificate check turned off" },
+  { line: "el.innerHTML = msg", area: "HTML", flagged: true, why: "Puts raw text on the page as HTML. A script in it would run." },
+  { line: "el.innerHTML = DOMPurify.sanitize(msg)", area: "HTML", flagged: false, why: "Same line, but cleaned first. The scan knows this safe form." },
+  { line: "const claims = jwt.decode(token)", area: "Auth", flagged: true, why: "Reads a login token without checking its signature, so anyone can forge one." },
+  { line: "requests.get(url, verify=False)", area: "Infra", flagged: true, why: "Turns off the certificate check, so traffic can be intercepted." },
 ]
 
 export const steps = [
-  { icon: "Database", title: "Pick", text: "10 public fixes from the GitHub Advisory Database, in PHP, Python, Go and JavaScript." },
-  { icon: "Undo2", title: "Undo", text: "Revert each fix in a clean clone, the way a regression would. Hide the commit message." },
-  { icon: "Split", title: "Review twice", text: "Same model, same prompt. One run follows Sentinel, one doesn't." },
-  { icon: "Target", title: "Score", text: "Did a finding point at the undone fix?" },
+  { icon: Database, title: "Pick", text: "10 public fixes from the GitHub Advisory Database, in PHP, Python, Go and JavaScript." },
+  { icon: Undo2, title: "Undo", text: "Revert each fix in a clean clone, the way a regression would. Hide the commit message." },
+  { icon: Split, title: "Review twice", text: "Same model, same prompt. One run follows Sentinel, one doesn't." },
+  { icon: Target, title: "Score", text: "Did a finding point at the undone fix?" },
 ] as const
 
 export const faqs: [string, string][] = [

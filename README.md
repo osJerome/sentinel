@@ -1,39 +1,63 @@
-# sentinel
+# Sentinel
+
+[![ci](https://github.com/osJerome/sentinel/actions/workflows/ci.yml/badge.svg)](https://github.com/osJerome/sentinel/actions/workflows/ci.yml)
+![license](https://img.shields.io/badge/license-MIT-green)
+![skill](https://img.shields.io/badge/Agent_Skill-SKILL.md-blue)
+![agents](https://img.shields.io/badge/works_with-Claude_Code_%7C_Gemini_CLI_%7C_Copilot_CLI-lightgrey)
+
+Security review for AI coding agents. Sentinel checks each change against 18 questions, flags risky lines, reads git history to find what broke, and looks at your domain from outside. It is read-only: it points at problems and leaves the fixes to you.
 
 Site: https://osjerome.github.io/sentinel/
 
-[![ci](https://github.com/osJerome/sentinel/actions/workflows/ci.yml/badge.svg)](https://github.com/osJerome/sentinel/actions/workflows/ci.yml)
+## Features
 
-Its skill, `security-assurance`, is a Claude Code skill that reviews a change, sweeps an area, re-checks known holes, or looks from outside. It reports and never fixes.
+| Mode | What it does |
+| --- | --- |
+| Check a change | Runs 18 questions against a diff or PR. Every question ends as ok, finding or not checked. |
+| Sweep an area | Follows one area from input to effect, then lists what it did not read. |
+| Open items | Re-checks known holes against today's code. A closed PR doesn't count as fixed. |
+| Outside view | `outside.sh` checks a domain you own: DNS, SPF and DMARC, certificate-log subdomains, dangling CNAMEs, TLS expiry, security headers, leftover debug paths. Findings ranked high, medium, low. |
+| History | Finds the change that broke production, including ones that look unrelated, and the debt behind it. |
+
+Scripts, all read-only:
+
+| Script | Job |
+| --- | --- |
+| `checks.sh` | Flags risky changed lines (`risk.tsv`) and lists places to read per question (`patterns.tsv`). |
+| `history.sh` | Shared surfaces a change touches, recent security or revert commits per file, last week's merges. |
+| `outside.sh` | Passive outside check of a domain you own. Refuses domains not listed as owned. Sends the domain name to crt.sh. |
 
 ## Install
 
-Claude Code:
+| Agent | Command | Tested |
+| --- | --- | --- |
+| Claude Code | `/plugin marketplace add osJerome/sentinel` then `/plugin install sentinel@sentinel` | Yes |
+| Gemini CLI | `gemini skills install https://github.com/osJerome/sentinel --path plugins/sentinel/skills/security-assurance` | Yes |
+| Copilot CLI | Copy the skill folder into `~/.agents/skills` (see `INSTALL.md`) | Yes |
+| OpenCode, Codex, Cursor | See `INSTALL.md` | Not yet |
 
-```
-/plugin marketplace add osJerome/sentinel
-/plugin install sentinel@sentinel
-```
+Then ask: "security check this PR", "is this safe", "what broke", "what can a stranger see about example.com".
 
-Copilot CLI, Gemini CLI, OpenCode, Codex, Cursor: see `INSTALL.md`.
+## Fit it to your project
 
-Then ask: "security check this PR", "is this safe", "what broke".
+Add `.claude/security-assurance/project.md` (see `example/project.md`): known-issue files, audit command, areas not to edit, and an `Owned domains:` line for the outside view. Add `.claude/security-assurance/patterns.tsv` for extra searches.
 
-## What it is, and is not
+## Tests
 
-- An 18-question checklist from the OWASP API Top 10 and past fixes, plus a method: look at removed lines, check other callers, try to disprove each finding.
-- `checks.sh` greps the changed files and lists places to read for each question. It is a reading aid: in a test on one codebase its matches landed near a past fix only a little more often than random lines. It is not coverage.
-- Instructions, not a lock. Anything that must never regress needs a test in CI.
-- Tested on 10 public CVE fixes (see `evals/`): found 10/10 with the skill and 10/10 without. A guard removal is easy to see in a diff, so this does not show it finds more. Harder cases are the next test.
+| Test | What it proves |
+| --- | --- |
+| `tests/run_cases.sh` | 128 risky and safe lines across infra, roles, auth, tokens, AI prompts, HTML and forms. Every risky line is flagged in its own area, every safe line nowhere. |
+| `tests/sql_patterns.sh` | SQL built from strings in PHP, Node and Python is flagged; bound parameters are not. |
+| `tests/outside_headers.sh` | The outside check's header findings and counts. |
+| `tests/outside_guard.sh` | The outside check refuses domains not listed exactly (a listed subdomain does not authorize its parent) and names that could be read as options. |
+| `evals/` | Real-fix test: 10 public CVE fixes undone, reviewed with and without Sentinel. Both found 10/10, so it does not yet show Sentinel finds more. |
 
-## Test loop
+## Limits
 
-`tests/run_cases.sh` runs 128 unsafe and safe example lines across infra, roles, authentication, tokens, AI prompts, unsafe HTML and forms. Every unsafe line must be flagged in its own area and every safe line must be flagged nowhere. Add a case when a real miss or false alarm turns up, fix `risk.tsv` until it passes, and keep the case. `tests/sql_patterns.sh` does the same for SQL.
+- It is a checklist an agent follows, not a lock. Anything that must never regress needs a test in CI.
+- The search scripts read one line at a time and miss flaws spread over several lines.
+- `outside.sh` is passive and partial. It does not scan ports. Use maintained tools such as `testssl.sh` or `nuclei` for a full external test, with the owner's approval.
 
-## History mode
+## License
 
-Ask "what broke", "why is prod down" or "trace this". It reads git history to find the change that caused it, even when that change looks unrelated (a frontend push that bumps a dependency or edits shared config), and follows reverts and repeated fixes to the root cause. `history.sh` lists the shared surfaces a change touches, recent security or revert commits per file, and open TODO notes.
-
-## Make it fit your project
-
-Add `.claude/security-assurance/project.md` to your repo (see `example/project.md`) and optionally `.claude/security-assurance/patterns.tsv` (`row<TAB>regex`, searched in addition to the built-in ones).
+MIT

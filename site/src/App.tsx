@@ -1,10 +1,10 @@
 import { Fragment, useState } from "react"
 import {
-  ArrowRight, Check, CircleCheck, Copy as CopyIcon, Database, GitCompareArrows, Globe, History, ListChecks, ScanSearch, ShieldAlert, ShieldCheck, Split, Target, Undo2,
+  Check, CircleCheck, Copy as CopyIcon, ShieldAlert, ShieldCheck,
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Separator } from "@/components/ui/separator"
@@ -12,7 +12,6 @@ import { SlicedHead } from "@/components/sliced-head"
 import { areas, checklist, faqs, installs, modes, ruleExamples, steps } from "@/data"
 
 const REPO = "https://github.com/osJerome/sentinel"
-const ICONS = { GitCompareArrows, ScanSearch, ListChecks, Globe, History, Database, Undo2, Split, Target }
 
 // Renders `backtick` segments as inline code.
 function Txt({ children }: { children: string }) {
@@ -52,19 +51,21 @@ function Section({ n, title, children }: { n: string; title: string; children: R
 export default function App() {
   return (
     <>
-      <section className="relative isolate min-h-[min(92vh,900px)] overflow-hidden bg-[#0a0c0b] text-neutral-100">
+      <header className="border-b bg-[#0a0c0b] text-neutral-100">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+          <span className="text-sm font-medium tracking-[0.3em] uppercase">Sentinel</span>
+          <Button render={<a href={REPO} />} variant="outline" size="sm">GitHub</Button>
+        </div>
+      </header>
+      <section className="relative isolate min-h-[min(88vh,860px)] overflow-hidden bg-[#0a0c0b] text-neutral-100">
         <SlicedHead className="absolute inset-0 -z-10 h-full w-full" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-b from-transparent to-background" />
-        <div className="mx-auto flex min-h-[min(92vh,900px)] max-w-5xl flex-col px-6 pt-10 pb-16">
-          <header className="flex items-center justify-between">
-            <span className="text-sm font-medium tracking-[0.3em] uppercase">Sentinel</span>
-            <Button render={<a href={REPO} />} variant="outline" size="sm" className="bg-black/70 backdrop-blur">GitHub</Button>
-          </header>
-          <div className="mt-auto max-w-xl space-y-8 pt-24">
+        <div className="mx-auto flex min-h-[min(88vh,860px)] max-w-5xl flex-col px-6 pb-16">
+          <div className="mt-auto max-w-xl space-y-8 pt-16">
             <h1 className="text-5xl leading-[1.02] font-semibold tracking-tight sm:text-7xl">Catch the hole before it ships.</h1>
             <p className="max-w-md text-neutral-300">A security skill for AI coding agents. It checks each change against 18 questions, flags risky lines and reads git history to find what broke. Read-only: it points, you fix.</p>
             <Tabs defaultValue={installs[0].tool} className="max-w-xl">
-              <TabsList>
+              <TabsList className="h-auto flex-wrap">
                 {installs.map((i) => <TabsTrigger key={i.tool} value={i.tool} className="px-3">{i.tool}</TabsTrigger>)}
               </TabsList>
               {installs.map((i) => (
@@ -83,7 +84,7 @@ export default function App() {
           <div className="marquee group relative -mx-6 overflow-hidden px-6 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
             <div className="marquee-track flex w-max gap-4 group-hover:[animation-play-state:paused]">
               {[...modes, ...modes].map((m, i) => {
-                const Icon = ICONS[m.icon]
+                const Icon = m.icon
                 return (
                   <Card key={i} aria-hidden={i >= modes.length} className="w-72 shrink-0 transition-colors hover:border-foreground/30">
                     <CardHeader className="space-y-3">
@@ -102,7 +103,7 @@ export default function App() {
           <Tabs defaultValue="checklist">
             <TabsList>
               <TabsTrigger value="checklist" className="px-3">Checklist</TabsTrigger>
-              <TabsTrigger value="rules" className="px-3">Risky-line rules</TabsTrigger>
+              <TabsTrigger value="rules" className="px-3">Pattern scan</TabsTrigger>
             </TabsList>
             <TabsContent value="checklist" className="pt-4">
               <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
@@ -115,21 +116,25 @@ export default function App() {
               </ul>
             </TabsContent>
             <TabsContent value="rules" className="space-y-6 pt-4">
-              <Card>
-                <CardContent className="space-y-3">
-                  <div className="hidden grid-cols-[1fr_auto_auto] gap-4 text-xs text-muted-foreground sm:grid"><span>Changed line</span><span>Rule area</span><span className="w-28">Result</span></div>
-                  {ruleExamples.map((r) => (
-                    <div key={r.line} className="grid items-center gap-3 sm:grid-cols-[1fr_auto_auto] sm:gap-4">
-                      <code className="overflow-x-auto rounded bg-muted px-2 py-1 font-mono text-sm whitespace-nowrap">{r.line}</code>
-                      <div className="flex items-center gap-2"><ArrowRight className="hidden size-4 text-muted-foreground sm:block" aria-hidden="true" /><Badge variant="outline">{r.area}</Badge><ArrowRight className="hidden size-4 text-muted-foreground sm:block" aria-hidden="true" /></div>
-                      <div className={`flex w-28 items-center gap-1.5 text-sm ${r.flagged ? "text-amber-400" : "text-emerald-500"}`} title={r.why}>
-                        {r.flagged ? <ShieldAlert className="size-4" aria-hidden="true" /> : <ShieldCheck className="size-4" aria-hidden="true" />}
-                        {r.flagged ? "Flagged" : "Passes"}
-                      </div>
+              <p className="max-w-2xl text-muted-foreground"><Txt>Before the agent reads anything, `checks.sh` scans each changed line for patterns that are known to cause holes. Flagged lines go to the top of the review. Four example lines:</Txt></p>
+              <div className="divide-y rounded-xl border">
+                {ruleExamples.map((r) => (
+                  <div key={r.line} className="grid gap-3 p-4 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_7rem] sm:items-center sm:gap-6">
+                    <div className="space-y-1">
+                      <p className="text-xs text-muted-foreground">Line in your diff</p>
+                      <code className="block overflow-x-auto rounded bg-muted px-2 py-1 font-mono text-sm whitespace-nowrap">{r.line}</code>
                     </div>
-                  ))}
-                </CardContent>
-              </Card>
+                    <div className="space-y-1">
+                      <Badge variant="outline">{r.area}</Badge>
+                      <p className="text-sm text-muted-foreground">{r.why}</p>
+                    </div>
+                    <div className={`flex items-center gap-1.5 text-sm font-medium ${r.flagged ? "text-amber-400" : "text-emerald-500"}`}>
+                      {r.flagged ? <ShieldAlert className="size-4" aria-hidden="true" /> : <ShieldCheck className="size-4" aria-hidden="true" />}
+                      {r.flagged ? "Flagged" : "Passes"}
+                    </div>
+                  </div>
+                ))}
+              </div>
               <div className="space-y-2">
                 <p className="text-sm text-muted-foreground">128 test lines across seven areas. Risky lines must be flagged in their own area, safe lines nowhere.</p>
                 <div className="grid gap-2 sm:grid-cols-7">
@@ -151,7 +156,7 @@ export default function App() {
         <Section n="03" title="Tested on real fixes">
           <ol className="grid gap-4 md:grid-cols-4">
             {steps.map((s, i) => {
-              const Icon = ICONS[s.icon]
+              const Icon = s.icon
               return (
                 <li key={s.title} className="relative">
                   {i < steps.length - 1 && <div aria-hidden="true" className="absolute top-5 left-12 hidden h-px w-[calc(100%-2rem)] bg-border md:block" />}

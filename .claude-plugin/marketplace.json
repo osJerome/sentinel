@@ -10,7 +10,7 @@
       "name": "sentinel",
       "source": "./plugins/sentinel",
       "description": "Report-only security review for any codebase: check a change, sweep an area, re-check known holes, outside view.",
-      "version": "0.2.2",
+      "version": "0.3.0",
       "author": {
         "name": "osJerome"
       },

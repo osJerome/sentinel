@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+- `outside.sh`: passive outside check of a domain you own (DNS, SPF, DMARC, certificate-log subdomains, dangling CNAMEs, HTTPS redirect, TLS expiry, headers, leftover paths), ranked high, medium, low. Refuses domains not listed as owned and marks DNS as not checked when it cannot be reached.
+- Install tested on Gemini CLI and Copilot CLI.
+- Site: per-agent install tabs, header above the hero, pattern scan explained.
+
 ## 0.2.2
 - GitHub Pages site (React, Tailwind, shadcn/ui) in `site/`.
 - `evals/`: real-bug test on 10 public CVE fixes with method, scripts and honest result.
