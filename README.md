@@ -21,7 +21,7 @@ Site: https://osjerome.github.io/sentinel/
 | `sentinel:trace` | Trace what broke, through git history |
 | `sentinel:alert` | Only the findings that need action now, in plain words |
 | `sentinel:guard` | Blast radius and rollback before a risky push |
-| `sentinel:verify` | Run what you changed against your local app over HTTP and in a browser: normal use, edge cases, access and unsafe input, with evidence. Loopback only; reads only unless you confirm test data. Mobile is not covered yet. |
+| `sentinel:verify` | Run what you changed against your local app over HTTP and in a browser: normal use, edge cases, access and unsafe input, with evidence. Mobile screens run on one Android emulator or iOS simulator (`mobile.sh`: launch, UI text, deep links, screenshots, log secret scan, build-flag audit). Loopback only; reads only unless you confirm test data; physical phones are refused. With `probe.py --staging`, the same HTTP cases can run against a staging host you list: https only, never prod-looking names, no deletes, every change has an undo step. |
 | `sentinel:prove` | Prove a finding with a local proof-of-concept test, using canary inputs; a finding is `confirmed` only when the proof shows the harm. Never touches deployed systems. |
 | `sentinel:secure` | Fix one confirmed finding, test first, never commits (the only action that edits) |
 | `sentinel:mode` | Set the commit hook to `off`, `warn` (default) or `block` for this repo |
@@ -98,6 +98,8 @@ Add `.claude/security-assurance/project.md` (see `example/project.md`): known-is
 | `evals/xbow_hunt.py` | White-box check: does a review name the planted flaws in XBOW validation apps? |
 | `evals/jev_eval.py` | Jev against the line rules on the 167 test lines and the 10 CVE cases. Needs a key. |
 | `tests/verify_guard.sh` | The verify tools reach loopback only, read only by default, never follow redirects and mask secrets. |
+| `tests/staging_guard.sh` | Staging runs only to listed https hosts, never prod-looking names, never DELETE, every change undone (also after a failed check), tokens never printed. A fake network, nothing real is contacted. |
+| `tests/mobile_guard.sh` | `mobile.sh` refuses physical phones and a second emulator, validates names and urls, masks secrets and reads build flags (fake `adb`, no device needed). |
 | `tests/outside_guard.sh` | The outside check refuses domains not listed exactly (a listed subdomain does not authorize its parent) and names that could be read as options. |
 | `evals/` | Real-fix test: 10 public CVE fixes undone, reviewed with and without Sentinel. Both found 10/10, so it does not yet show Sentinel finds more. |
 

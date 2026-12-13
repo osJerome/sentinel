@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0
+- `sentinel:verify` on mobile: `mobile.sh` drives one Android emulator or iOS simulator (launch, UI text, deep links, screenshots, secret scan of the device log, build-flag audit). Physical phones and a second emulator are refused. Tried on a real emulator and simulator, which found two bugs a fake device could not (a noisy log scan, a wrong flag line); both fixed.
+- `probe.py --staging`: the same HTTP cases against hosts you list under `Staging hosts:`: https only, never prod-looking names, no DELETE, every change has an undo step that runs even after a failed check, tokens from the environment, 60 requests max. Tested with a fake network and mutation-checked.
+- `evals/action_eval.py`: runs `/sentinel:spot` in a real Claude Code session on real fixed projects and scores the report. `evals/run_all.sh` runs everything; CI uses it, and a nightly workflow adds the costly runs when you enable them.
+
 ## 0.8.0
 - `sentinel:verify`: runs what you changed against your local app, over HTTP (`probe.py`) and in a browser (Playwright with `local-only.mjs`). Loopback only, read only unless the test data is confirmed, no redirect following. Mobile builds are not covered yet.
 - Tested live on a scratch app: found a planted missing-auth route and a reflected XSS, the latter shown executing in the browser.

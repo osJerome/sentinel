@@ -13,7 +13,7 @@ export const installs: { tool: string; note: string; lines: string[] }[] = [
 ]
 
 export const actions: [string, string][] = [
-  ["verify", "Runs what you changed against your local app, over HTTP and in a real browser. Checks normal use, edge cases and access, and shows the proof for every result."],
+  ["verify", "Runs what you changed against your local app, over HTTP, in a real browser and on an Android emulator or iOS simulator. Checks normal use, edge cases and access, and shows the proof for every result."],
   ["spot", "Spot problems in a change"],
   ["sweep", "Sweep one area"],
   ["hunt", "Find holes across the whole app"],

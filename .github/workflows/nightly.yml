@@ -1,0 +1,39 @@
+name: nightly
+# Every night: the offline tests. The full benchmark and the end-to-end action runs cost money and need keys,
+# so they run only when the repository variable SENTINEL_FULL is "true" and the secrets below exist.
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: evals/run_all.sh
+  full:
+    needs: offline
+    if: ${{ vars.SENTINEL_FULL == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      BENCH_DIR: ${{ runner.temp }}/bench
+      ACTION_BUDGET: '25'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g @anthropic-ai/claude-code
+      - run: evals/run_all.sh --full | tee full-results.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sentinel-full-results
+          path: |
+            full-results.txt
+            ${{ runner.temp }}/bench/action_results.jsonl

@@ -9,6 +9,9 @@ Do not edit: backend/ from a frontend session; report findings to the owner
 Owned domains: app.example.com
 Local URL: http://localhost:3000
 Local data: test
+Staging hosts: staging.example.com
+Mobile id: com.example.app
+Mobile install: npx expo run:android --no-bundler
 
 ## Outside view
 Production host: app.example.com. Scanning needs the owner's approval.

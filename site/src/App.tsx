@@ -106,7 +106,7 @@ export default function App() {
                     {top && <Badge className="bg-emerald-500 text-black">Flagship</Badge>}
                     <code className={`font-mono text-emerald-400 ${top ? "text-xl" : "text-sm"}`}>sentinel:{verb}</code>
                     <p className={`text-muted-foreground ${top ? "" : "mt-1 text-sm"}`}>{text}</p>
-                    {top && <p className="text-xs text-muted-foreground">Local only. Mobile builds are not covered yet.</p>}
+                    {top && <p className="text-xs text-muted-foreground">Local only: your machine, one Android emulator or iOS simulator. Physical phones are refused.</p>}
                   </div>
                 </div>
               )

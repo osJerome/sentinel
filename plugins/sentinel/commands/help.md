@@ -14,7 +14,7 @@ Sentinel actions
   /sentinel:trace <symptom>    find what broke, through git history
   /sentinel:alert [target]     only what needs action now, in plain words
   /sentinel:guard [base]       blast radius and rollback before a risky push
-  /sentinel:verify [url]       run what you changed on your local app (HTTP, browser)
+  /sentinel:verify [url]       run what you changed on your local app (HTTP, browser, emulator)
   /sentinel:prove <finding>    prove a finding with a local proof-of-concept test
   /sentinel:secure <finding>   fix one confirmed finding, test first, no commit
   /sentinel:mode [off|warn|block]  commit hook strictness (default warn)
