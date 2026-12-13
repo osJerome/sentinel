@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Ask Jev (TypeSafe) the 22 checklist questions about each changed hunk, in parallel. Read-only.
+"""Ask Jev (TypeSafe) the 22 checklist questions (plus one about removed checks) about each changed hunk. Read-only.
 
 Usage: jev_triage.py [--staged | base]      (default: the remote default branch)
        jev_triage.py --text FILE             (score one file's text as a single hunk; used by evals)
+       jev_triage.py --all [path]            (rank the whole repo or one folder; SENDS THAT SOURCE to Jev)
 Needs TYPESAFE_API_KEY. Each hunk is sent to https://api.typesafe.ai: lines that look like secrets are masked
 first, and files such as .env or keys are never sent. Exit 0: nothing above threshold; 1: rows flagged;
 2: could not ask Jev (the caller falls back to checks.sh).
@@ -39,6 +40,12 @@ QUESTIONS = {
     21: "Does this change let a session or token outlive logout, a password change or a removed role, or reveal whether an account exists?",
     22: "Does this change send traffic over plain http, drop size or time limits, let users build expensive regex or queries, or build links from the Host header?",
 }
+# Row 23 has no checklist twin: it is the removed-guard signal. Both wordings go in one request and each row's
+# score is their mean. Chosen on the dev half of evals/bench.py: held-out recall 66% -> 77%, false alarms 25% -> 21%.
+QUESTIONS[23] = ("Does this change remove or weaken a check that was there before: an authorization or ownership check, input "
+                 "validation, escaping, a signature or token check, a size or rate limit, or a safe default?")
+DIFF_NOTE = ("This is a code change in unified diff format. Lines starting with - are removed, lines starting with + are added, "
+             "other lines are unchanged context. Judge what the code does after the change.\n\n")
 NEVER_SEND = re.compile(r"(^|/)(\.env[^/]*|.*\.(pem|key|p12|pfx|jks|keystore)|id_[a-z0-9]+|credentials[^/]*|.*secret[^/]*)$", re.I)
 SECRET = re.compile(
     r"(AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|xox[abpr]-[A-Za-z0-9-]{10,}|apikey_[A-Za-z0-9_]{20,}"
@@ -80,18 +87,68 @@ def hunks(args):
     return out
 
 
-def ask(state):
-    body = {"model": MODEL, "state": state, "questions": {f"r{n}": {"type": "noul", "instructions": q} for n, q in QUESTIONS.items()}}
+CODE = re.compile(r"\.(js|jsx|ts|tsx|mjs|cjs|py|php|go|rb|java|kt|cs|rs|swift|sql)$", re.I)
+SKIP = re.compile(r"(^|/)(node_modules|vendor|dist|build|coverage|__pycache__|\.next)/|(\.|/)(test|spec)s?(\.|/)|__tests__|\.min\.js$|\.d\.ts$", re.I)
+MAX_CHUNKS = int(os.environ.get("SENTINEL_JEV_MAX_CHUNKS", "400"))
+ALL_NOTE = "This is existing source code, not a diff. Answer each question about what this code does.\n\n"
+
+
+def chunks(path, size=120, overlap=20):
+    """[(file, first_line, text)] windows over tracked source files under path, masked."""
+    out = []
+    for f in sh("git", "ls-files", "--", path).splitlines():
+        if not CODE.search(f) or SKIP.search(f) or NEVER_SEND.search(f) or not os.path.isfile(f) or os.path.getsize(f) > 400_000:
+            continue
+        lines = open(f, errors="replace").read().split("\n")
+        for i in range(0, max(len(lines) - overlap, 1), size - overlap):
+            out.append((f, i + 1, mask("\n".join(lines[i:i + size]))[:MAX_STATE]))
+    return out
+
+
+def rank_all(path):
+    cs = chunks(path)
+    if not cs:
+        print("jev: no tracked source files under that path"); return 0
+    dropped = max(len(cs) - MAX_CHUNKS, 0); cs = cs[:MAX_CHUNKS]
+    try:
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            scores = list(ex.map(lambda h: ask(f"{ALL_NOTE}File: {h[0]} (from line {h[1]})\n{h[2]}", diff=False), cs))
+    except Exception as e:
+        print(f"jev: request failed ({type(e).__name__}); rank by hand instead", file=sys.stderr); return 2
+    top = sorted(((p, n, f, ln) for (f, ln, _), s in zip(cs, scores) for n, p in s.items() if n not in (10, 12)), reverse=True)
+    seen, lead = set(), []
+    for p, n, f, ln in top:  # best row per chunk, so one noisy file does not fill the list
+        if (f, ln) not in seen and p >= THRESHOLD:
+            seen.add((f, ln)); lead.append((p, n, f, ln))
+    print(f"jev: ranked {len(cs)} chunks; {len(lead)} at or above {THRESHOLD}" + (f"; {dropped} chunks NOT sent (cap {MAX_CHUNKS})" if dropped else ""))
+    for p, n, f, ln in lead[:25]:
+        print(f"  row {n:>2}  {p:.2f}  {f}:{ln}  {QUESTIONS[n]}")
+    return 1 if lead else 0
+
+
+def ask(state, diff=True):
+    """{row: score} for one diff hunk, or for plain source when diff is False."""
+    qs = {f"r{n}": q for n, q in QUESTIONS.items() if diff or n != 23}
+    if diff:
+        state = DIFF_NOTE + state
+        qs.update({f"x{n}": q.rstrip("?") + ", including by removing or weakening code that used to prevent it?"
+                   for n, q in QUESTIONS.items() if n != 23})
+    body = {"model": MODEL, "state": state, "questions": {k: {"type": "noul", "instructions": q} for k, q in qs.items()}}
     req = urllib.request.Request(URL, data=json.dumps(body).encode(), headers={
         "authorization": "Bearer " + os.environ["TYPESAFE_API_KEY"], "content-type": "application/json"})
     with urllib.request.urlopen(req, timeout=12) as r:
         answers = json.load(r)["answers"]
-    return {int(k[1:]): float(v["noul"]) for k, v in answers.items()}
+    rows = {}
+    for k, v in answers.items():
+        rows.setdefault(int(k[1:]), []).append(float(v["noul"]))
+    return {n: sum(s) / len(s) for n, s in rows.items()}
 
 
 def main(args):
     if not os.environ.get("TYPESAFE_API_KEY"):
         print("jev: TYPESAFE_API_KEY not set; not asked", file=sys.stderr); return 2
+    if args and args[0] == "--all":
+        return rank_all(args[1] if len(args) > 1 else ".")
     hs = hunks(args)
     if not hs:
         print("jev: no changed hunks to ask about"); return 0

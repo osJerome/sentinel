@@ -15,16 +15,18 @@ Site: https://osjerome.github.io/sentinel/
 | --- | --- |
 | `sentinel:spot` | Spot problems in a change (22-question check) |
 | `sentinel:sweep` | Sweep one area |
+| `sentinel:hunt` | Find holes across a whole app: map entry points, rank the code, investigate by class, chain and prove |
 | `sentinel:watch` | Re-check known open holes |
 | `sentinel:scout` | Look at a domain you own from outside |
 | `sentinel:trace` | Trace what broke, through git history |
 | `sentinel:alert` | Only the findings that need action now, in plain words |
 | `sentinel:guard` | Blast radius and rollback before a risky push |
+| `sentinel:prove` | Prove a finding with a local proof-of-concept test, using canary inputs; a finding is `confirmed` only when the proof shows the harm. Never touches deployed systems. |
 | `sentinel:secure` | Fix one confirmed finding, test first, never commits (the only action that edits) |
 | `sentinel:mode` | Set the commit hook to `off`, `warn` (default) or `block` for this repo |
 | `sentinel:help` | List the actions |
 
-Every action ends with findings as `P1 path:line — issue (row N)`, then `Verdict: clear \| at-risk \| incomplete` and `Level: N/5`.
+Every action ends with findings as `P1 path:line — issue (row N, CWE-NNN, likely|confirmed)`, then `Verdict: clear \| at-risk \| incomplete` and `Level: N/5`.
 
 In Claude Code they are slash commands (`/sentinel:spot`). In other agents, ask by name: "sentinel:spot this PR".
 
@@ -62,6 +64,8 @@ Tested on the same material as the line rules (`evals/jev_eval.py`):
 | Jev, threshold 0.5 | 9 / 10 | 88 / 96 | 23 / 63 |
 | Line rules | 0 / 10 | 96 / 96 | 0 / 63 |
 
+On a larger held-out set (30 real fixes run backwards and 28 ordinary commits from the same repos, six ecosystems), the current Jev scoring flags 76% of holes and 21% of ordinary commits; the line rules flag 3%. Method in `evals/README.md`.
+
 Jev finds real holes the rules miss; the rules are precise on patterns they know. Sentinel runs both. Jev's flags are leads, not findings.
 
 ## Install
@@ -89,6 +93,8 @@ Add `.claude/security-assurance/project.md` (see `example/project.md`): known-is
 | `tests/sql_patterns.sh` | SQL built from strings in PHP, Node and Python is flagged; bound parameters are not. |
 | `tests/outside_headers.sh` | The outside check's header findings and counts. |
 | `tests/jev_offline.sh` | Secrets are masked and secret files are never sent to Jev; the hook stays quiet on other commands and falls back to the line rules without a key. |
+| `evals/bench.py` | Triage recall and false alarms on 60 real fixes plus 63 ordinary commits (`build_bench.py` builds the set). |
+| `evals/xbow_hunt.py` | White-box check: does a review name the planted flaws in XBOW validation apps? |
 | `evals/jev_eval.py` | Jev against the line rules on the 167 test lines and the 10 CVE cases. Needs a key. |
 | `tests/outside_guard.sh` | The outside check refuses domains not listed exactly (a listed subdomain does not authorize its parent) and names that could be read as options. |
 | `evals/` | Real-fix test: 10 public CVE fixes undone, reviewed with and without Sentinel. Both found 10/10, so it does not yet show Sentinel finds more. |

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0
+- Jev triage scores each question two ways and adds a removed-check question. Held-out set of 30 real holes and 28 ordinary commits: holes flagged 66% to 76%, ordinary commits flagged 25% to 21%.
+- `sentinel:hunt`: audit a whole app (map entry points, rank the code, investigate by class, chain, prove). `jev_triage.py --all` ranks a repo or folder and says what it did not send.
+- `sentinel:prove`: confirm a finding with a local proof-of-concept test using canary inputs. Findings now carry CWE and `likely` or `confirmed`.
+- `evals/build_bench.py`, `evals/bench.py` (60 real fixes, 63 ordinary commits, six ecosystems) and `evals/xbow_hunt.py`.
+
 ## 0.6.1
 - Tested `sentinel:spot` in live Claude Code sessions. Fixes from that: the scripts are now required and reported on a `Ran:` line; the verdict for a finished check with findings is `at-risk`, and `incomplete` replaces `blocked` for a check that could not finish; the skill must never print `TYPESAFE_API_KEY`.
 - SQL built from strings is now a risky-line rule, not only a place to read (167 test lines).

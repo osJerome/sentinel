@@ -211,6 +211,7 @@ export default function App() {
                 </div>
               ))}
             </div>
+            <p className="mt-3 text-sm text-muted-foreground">On a larger held-out set (30 real holes, 28 ordinary commits), Jev flagged 76% of the holes and 21% of the ordinary commits. The line rules flagged 3% of the holes.</p>
             <p className="mt-3 text-sm text-muted-foreground">Jev also flags about a third of safe one-line changes, so its scores are leads to read, not findings. Sentinel runs both.</p>
           </div>
           <p className="max-w-3xl text-muted-foreground"><Txt>A removed guard is easy to spot in a diff, so both runs caught all ten. This test shows Sentinel stays out of the way. It doesn't show that it finds more. Next up: bugs that come in through new code. Method and scripts are in `evals/`.</Txt></p>

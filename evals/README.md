@@ -44,3 +44,18 @@ Question: does following the skill find more real bugs than a plain security rev
 - Jev missed c01 (an auth bypass through a cache-key collision, top score 0.48).
 - Jev's false alarms are mostly safe lines that touch a sensitive topic, scored without the code around them.
 - Scores vary slightly between runs.
+
+## Triage benchmark: 60 real fixes, 63 ordinary commits (14 Dec 2026)
+
+`build_bench.py` takes public GitHub advisories with a single small fix (10 each from npm, pip, Composer, Go, RubyGems, Maven), builds the change that would reintroduce each hole, and keeps nearby non-security commits from the same repos as negatives. `bench.py` scores a system on both. Even cases are for tuning, odd cases are held out. Held-out half:
+
+| System | Holes flagged | Ordinary commits flagged |
+| --- | --- | --- |
+| Line rules only | 1 / 30 (3%) | 2 / 28 (7%) |
+| Jev, 0.6.x wording, 0.5 | 20 / 30 (66%) | 7 / 28 (25%) |
+| **Jev, current, 0.5** | **23 / 30 (76%)** | **6 / 28 (21%)** |
+| Jev, current, 0.6 | 17 / 30 (56%) | 2 / 28 (7%) |
+
+The current scoring asks each question twice in one request (as written, and "including by removing code that used to prevent it"), adds a removed-check question, and tells Jev it is reading a diff. It was chosen on the tuning half.
+
+Limits: the positive changes are fixes run backwards, so they mostly remove checks; holes added by new code are under-represented. "Ordinary" means the commit message had no security wording, not that it was audited. Thirty cases a side means a few points either way is noise.

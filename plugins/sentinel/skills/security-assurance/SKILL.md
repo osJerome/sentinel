@@ -26,6 +26,8 @@ Each action is a verb. In Claude Code they are slash commands (`/sentinel:spot`)
 | `sentinel:trace` | Trace what broke, through git history | History |
 | `sentinel:alert` | Only the findings that need action now, in plain words | Check a change or Outside view |
 | `sentinel:guard` | Blast radius and rollback before a risky push | History, step 7 |
+| `sentinel:hunt` | Find holes across a whole app and prove the top ones | Hunt |
+| `sentinel:prove` | Prove a finding with a local proof-of-concept test | Prove |
 | `sentinel:secure` | Fix one confirmed finding, test first, never commit | Fix (the only action that edits) |
 | `sentinel:mode` | Set the commit hook to off, warn or block | Hook |
 | `sentinel:help` | List the actions | |
@@ -38,12 +40,14 @@ Every action ends the same way, so results compare across runs:
 Ran: jev_triage.py (3 rows flagged) | checks.sh (2 risky lines) | history.sh (shared surfaces: none)
 
 Findings:
-- P1 path/to/file.ts:44 — caller id taken from the request body (row 3)
+- P1 path/to/file.ts:44 — caller id taken from the request body (row 3, CWE-639, likely)
 - not checked: row 12 (no lockfile in the diff)
 
 Verdict: clear | at-risk | incomplete
 Level: N/5
 ```
+
+Tag each finding with its row and CWE: 1 CWE-862, 2 CWE-285, 3 CWE-639, 4 CWE-200, 5 CWE-79, 6 CWE-532, 7 CWE-862, 8 CWE-1427, 9 CWE-347, 10 CWE-770, 11 CWE-918, 12 CWE-1104, 13 CWE-459, 14 CWE-89, 15 CWE-78, 16 CWE-22, 17 CWE-915, 18 CWE-295, 19 CWE-94, 20 CWE-862, 21 CWE-613, 22 CWE-319. Mark a finding `confirmed` only after `sentinel:prove` showed it; otherwise `likely`.
 
 Severity: P0 exploit, data loss, secret leak or auth bypass; P1 wrong behaviour or a likely hole; P2 missing test or weak guard; P3 note. Level: 5 clear; 4 only P3; 3 any P2 or a touched row left not checked; 2 any P1; 1 any P0. `at-risk` means findings exist; it is the verdict for any P0 to P2. `incomplete` means you could not finish the check (missing access, refused domain, a script failed); say what is missing. The `Ran:` line is required: list each script with its one-line result, or why it did not run (for example `jev_triage.py (no key)`).
 
@@ -53,9 +57,11 @@ Severity: P0 exploit, data loss, secret leak or auth bypass; P1 wrong behaviour 
 |---|---|
 | A change or PR (default) | **Check a change** |
 | "Sweep", "audit" an area | **Sweep** |
+| "Pentest", "hunt", "find holes in the whole app" | **Hunt** |
 | "What is still open" | **Open items** |
 | "What can a stranger see" | **Outside view** |
 | "What broke", "why is prod down", "trace this", "tech debt" | **History** |
+| "Prove it", "is this real", "exploit", "PoC" | **Prove** |
 
 ## Check a change
 
@@ -107,6 +113,29 @@ Row 12 has no search: look at the lockfile diff.
 2. A negative control: a nearby legitimate case still works.
 3. A second reviewer.
 4. The dependency audit passes if dependencies changed.
+
+## Hunt
+
+Whole-app audit, static first, then proof. Say up front what it will not cover: deployed infrastructure, anything only visible at runtime, and code not reached.
+
+1. **Map the surface.** List every entry point: HTTP routes, GraphQL fields, webhooks, sockets, queue consumers, CLI commands, cron jobs, AI tools. For each: who may call it and what it touches. This list is part of the report.
+2. **Rank.** If `TYPESAFE_API_KEY` is set and the owner agrees that the source may be sent to TypeSafe, run `jev_triage.py --all [folder]`; report any chunks it did not send. Also run `checks.sh` patterns over the folder with `git grep` using `risk.tsv`. Without Jev, rank by the entry-point list: unauthenticated first, then anything that takes ids, files, URLs, SQL, commands or model input.
+3. **Investigate in this order:** broken access control (rows 1, 2, 3, 20), injection and code execution (14, 15, 19), auth and sessions (9, 21), file, SSRF and fetch (11, 16), data exposure (6, 17), AI agent actions (7, 8), limits and network (10, 22). If your harness supports parallel agents and the owner asked for them, give one class to each; otherwise go in order.
+4. **Chain.** Ask what each finding unlocks: a leaked token plus a weak check, an open redirect plus OAuth, SSRF plus a metadata address. Report the chain when the pieces connect.
+5. **Prove** the P0 and P1 leads with Prove mode. Unproven leads stay `likely`.
+6. **Report** findings, the surface list, and what was not read.
+
+## Prove
+
+A finding is confirmed only when a proof runs and shows the harm. This is the same rule pentest agents use, done safely inside the repo.
+
+1. Restate the finding: actor, input, path to the harm, expected harm. If you cannot, report it as unconfirmed and stop.
+2. Find how the project tests itself (`package.json` scripts, `pytest`, `phpunit`, `go test`). Use that runner. If there is none, write a standalone script that imports the code.
+3. Write the smallest proof that calls the vulnerable code in-process: a route through the app's test client (supertest, Flask or FastAPI test client, Laravel HTTP tests), or the function directly, with a stubbed database or network.
+4. Use canary inputs, never destructive ones: a marker string such as `sentinel-canary-7f3a`, a `' OR '1'='1` that only reads, a second user's id from fixtures. No real credentials, no deletes, no outside network.
+5. Assert the harm: the injected text reaches the query, the second user gets the first user's record, the secret appears in the log, the script runs. Run it.
+6. Report: the file path, the exact command, the observed output, and **confirmed** (the proof shows the harm) or **unconfirmed** (it did not, with why). Put the proof under `tests/sentinel-poc/` or a temp folder and say so. Never commit it.
+7. Never point a proof at a deployed, shared or remote system. A local dev server on `localhost` is allowed only when the owner started it for this.
 
 ## Sweep
 
