@@ -7,11 +7,11 @@ description: Security assurance, report only. Use for sentinel:spot, sentinel:sw
 
 Loop: find, prove, fix, review, record, guard. This skill finds and records; a fix is separate work.
 
-Find and report. Do not fix, commit or call live systems, except that `sentinel:secure` fixes one confirmed finding when asked. Never read `.env`, credential files or customer data. Never print, echo or log `TYPESAFE_API_KEY` or any other secret, not even to check it is set: `jev_triage.py` says "not set" on its own.
+Find and report. Do not fix, commit or call live systems, except that `sentinel:secure` fixes one confirmed finding when asked. `sentinel:prove` and `sentinel:verify` run code, on this machine only. Never read `.env`, credential files or customer data. Never print, echo or log `TYPESAFE_API_KEY` or any other secret, not even to check it is set: `jev_triage.py` says "not set" on its own.
 
 ## Project file
 
-If `.claude/security-assurance/project.md` exists in the repo, read it first. It may name: files of known and open issues, an audit log, a decisions file, a dependency-audit command, areas you must not edit, notes for the outside view, and example fixes per checklist row. It may also add searches in `.claude/security-assurance/patterns.tsv`. If there is no project file, say so in the report and skip the steps that need it (known issues, open items, dependency command). Carry on with the rest.
+If `.claude/security-assurance/project.md` exists in the repo, read it first. It may name: files of known and open issues, an audit log, a decisions file, a dependency-audit command, areas you must not edit, notes for the outside view, and example fixes per checklist row. It may also give `Local URL:` and `Local data: test` for Verify mode, and may add searches in `.claude/security-assurance/patterns.tsv`. If there is no project file, say so in the report and skip the steps that need it (known issues, open items, dependency command). Carry on with the rest.
 
 ## Actions
 
@@ -27,6 +27,7 @@ Each action is a verb. In Claude Code they are slash commands (`/sentinel:spot`)
 | `sentinel:alert` | Only the findings that need action now, in plain words | Check a change or Outside view |
 | `sentinel:guard` | Blast radius and rollback before a risky push | History, step 7 |
 | `sentinel:hunt` | Find holes across a whole app and prove the top ones | Hunt |
+| `sentinel:verify` | Run what changed against the local app: HTTP and browser | Verify |
 | `sentinel:prove` | Prove a finding with a local proof-of-concept test | Prove |
 | `sentinel:secure` | Fix one confirmed finding, test first, never commit | Fix (the only action that edits) |
 | `sentinel:mode` | Set the commit hook to off, warn or block | Hook |
@@ -62,6 +63,7 @@ Severity: P0 exploit, data loss, secret leak or auth bypass; P1 wrong behaviour 
 | "What can a stranger see" | **Outside view** |
 | "What broke", "why is prod down", "trace this", "tech debt" | **History** |
 | "Prove it", "is this real", "exploit", "PoC" | **Prove** |
+| "Test what I changed", "does it work", "run it and check" | **Verify** |
 
 ## Check a change
 
@@ -124,6 +126,20 @@ Whole-app audit, static first, then proof. Say up front what it will not cover: 
 4. **Chain.** Ask what each finding unlocks: a leaked token plus a weak check, an open redirect plus OAuth, SSRF plus a metadata address. Report the chain when the pieces connect.
 5. **Prove** the P0 and P1 leads with Prove mode. Unproven leads stay `likely`.
 6. **Report** findings, the surface list, and what was not read.
+
+## Verify
+
+Test what changed by running it. Every result needs evidence; anything not run is `not run`, never a pass.
+
+1. **Scope** from the diff: which routes or resolvers, and which screens, changed. Mobile screens are not covered yet: list them as `not run`.
+2. **Target.** Loopback only (`localhost`, `127.0.0.1`, `::1`). Use the URL given, or the `Local URL:` line in the project file. If nothing is listening, start the project's own dev command in the background and stop only what you started. Refuse any other host.
+3. **Data.** A local server can still point at a shared or production database, and you cannot read `.env` to check. Unless the owner or the project file (`Local data: test`) says the data is test data, run read requests only and report writes as `not run`.
+4. **Cases** per changed behaviour: normal use; edge (empty, oversized, malformed, duplicate); access (signed out, a second test user, a lower role); unsafe input as harmless markers such as `sentinel-canary-7f3a<b>`. Never load-test, never delete real records, use only test accounts.
+5. **HTTP.** Write the cases to `tests/sentinel-verify/plan.json` and run `probe.py <base_url> <plan.json>` from this skill's folder (`--writes`, `--allow-delete` only with the owner's yes). Send every HTTP case through `probe.py`. Never use `curl`, `wget`, `newman` or your own script for a case: they skip the loopback, read-only and redirect guards. For a Postman collection, read it and turn the relevant requests into the plan.
+6. **Browser.** Any changed route that returns HTML is a screen, even when it is server-rendered: run it here, and for unsafe-input cases assert that the marker did not become an element (`await expect(page.locator('b', { hasText: '' })).toHaveCount(0)` or check for a dialog). If the project has Playwright (or the owner agrees to add it as a dev dependency), write specs in `tests/sentinel-verify/`. Copy `local-only.mjs` next to them and call `await guard(page)` before the first `goto`. Set `SENTINEL_WRITES=1` only with the owner's yes. Keep a screenshot for each screen case, one worker, headless.
+7. **Report** in the usual output format, with one line per case: `PASS | FAIL | NOT RUN`, the case, the evidence (request and status, or screenshot path). A failed access or unsafe-input case is a finding with its row.
+
+This checks your own change. It is not a penetration test.
 
 ## Prove
 

@@ -6,6 +6,9 @@ Audit log: docs/security/AUDIT_LOG.md
 Decided, do not re-raise: docs/security/DECISIONS.md
 Dependency audit: `npm audit --omit=dev` (must pass when a lockfile changes)
 Do not edit: backend/ from a frontend session; report findings to the owner
+Owned domains: app.example.com
+Local URL: http://localhost:3000
+Local data: test
 
 ## Outside view
 Production host: app.example.com. Scanning needs the owner's approval.

@@ -15,4 +15,5 @@ jobs:
       - run: tests/outside_headers.sh
       - run: tests/outside_guard.sh
       - run: tests/jev_offline.sh
+      - run: tests/verify_guard.sh
       - run: python3 -m json.tool .claude-plugin/marketplace.json >/dev/null && python3 -m json.tool plugins/sentinel/.claude-plugin/plugin.json >/dev/null

@@ -97,15 +97,20 @@ export default function App() {
 
         <Section n="01" title="Actions">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {actions.map(([verb, text]) => (
-              <div key={verb} className="overflow-hidden rounded-xl border transition-colors hover:border-emerald-500/50">
-                <ActionArt verb={verb} className="block h-32 w-full border-b bg-[#0a0c0b]" />
-                <div className="p-4">
-                  <code className="font-mono text-sm text-emerald-400">sentinel:{verb}</code>
-                  <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+            {actions.map(([verb, text]) => {
+              const top = verb === "verify" // the one card that gets the full row and the badge
+              return (
+                <div key={verb} className={`overflow-hidden rounded-xl border transition-colors hover:border-emerald-500/50 ${top ? "border-emerald-500/60 sm:col-span-2 sm:grid sm:grid-cols-2 lg:col-span-4" : ""}`}>
+                  <ActionArt verb={verb} className={`block w-full border-b bg-[#0a0c0b] ${top ? "h-44 sm:h-full sm:min-h-44 sm:border-r sm:border-b-0" : "h-32"}`} />
+                  <div className={top ? "flex flex-col justify-center gap-2 p-6" : "p-4"}>
+                    {top && <Badge className="bg-emerald-500 text-black">Flagship</Badge>}
+                    <code className={`font-mono text-emerald-400 ${top ? "text-xl" : "text-sm"}`}>sentinel:{verb}</code>
+                    <p className={`text-muted-foreground ${top ? "" : "mt-1 text-sm"}`}>{text}</p>
+                    {top && <p className="text-xs text-muted-foreground">Local only. Mobile builds are not covered yet.</p>}
+                  </div>
                 </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
           <p className="text-sm text-muted-foreground"><Txt>In Claude Code these are slash commands, like `/sentinel:spot`. In other agents, ask by name: "sentinel:spot this PR". Only `sentinel:secure` edits code, and only when you ask.</Txt></p>
         </Section>

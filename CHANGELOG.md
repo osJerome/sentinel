@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0
+- `sentinel:verify`: runs what you changed against your local app, over HTTP (`probe.py`) and in a browser (Playwright with `local-only.mjs`). Loopback only, read only unless the test data is confirmed, no redirect following. Mobile builds are not covered yet.
+- Tested live on a scratch app: found a planted missing-auth route and a reflected XSS, the latter shown executing in the browser.
+- Site: `verify` is the featured action with its own animation.
+
 ## 0.7.1
 - Site: a dithered, animated scene on every action card, all original art drawn in one shared WebGL context.
 - Benchmark: XBOW validation apps, white-box. `sentinel:hunt` named 17 of 17 planted tags, a plain prompt 15; both named a planted flaw in all 13 apps.

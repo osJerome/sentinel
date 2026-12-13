@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react"
 
 // One dithered scene per action. A single hidden WebGL canvas draws every card (browsers cap live contexts),
 // each card copies the result into its own 2D canvas. Only cards on screen are drawn.
-const VERBS = ["spot", "sweep", "hunt", "watch", "scout", "trace", "alert", "guard", "prove", "secure", "mode", "help"]
+const VERBS = ["spot", "sweep", "hunt", "watch", "scout", "trace", "alert", "guard", "prove", "secure", "mode", "help", "verify"]
 const PX = 2
 
 const VERT = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"
@@ -103,6 +103,18 @@ float scene(vec2 p,float t){
     v+=line(seg(q,vec2(0.),vec2(cos(ang),sin(ang))*.6),.03);
     for(int i=0;i<3;i++){float g=2.3562-float(i)*.7854; vec2 b=vec2(cos(g),sin(g))*.82; float on=1.-clamp(abs(float(i)-m),0.,1.);
       v+=fill(length(q-b)-.09)*(.22+on*.85)+glow(length(q-b)-.09,8.)*on*.4;}
+  } else if(uMode==12){ // verify: a test run ticks down a browser window
+    float frame=box(p,vec2(1.05,.72));
+    v=line(frame,.014)+line(box(p-vec2(0.,.52),vec2(1.05,.001)),.008)*.7;
+    for(int i=0;i<3;i++) v+=fill(length(p-vec2(-.9+float(i)*.14,.62))-.04)*.7;
+    float k=mod(t*1.1,5.);
+    for(int i=0;i<4;i++){float f=float(i); float y=.28-f*.27; float done=step(f+1.,k); float running=step(f,k)*(1.-done);
+      vec2 q=p-vec2(-.78,y);
+      v+=line(box(q,vec2(.075)),.008)*.6;
+      v+=done*line(min(seg(q,vec2(-.05,0.),vec2(-.012,-.04)),seg(q,vec2(-.012,-.04),vec2(.06,.05))),.014);
+      float w=.55+mod(f*.41,.7); float x=p.x+.55;
+      v+=fill(box(vec2(x-w*.5,p.y-y),vec2(w*.5,.032)))*(.16+done*.45+running*(.3+.5*exp(-abs(x-fract(k)*w)*9.)));
+    }
   } else { // help: a question mark with a slow orbit
     vec2 q=p-vec2(0.,.22); float an=atan(q.y,q.x);
     float hook=abs(length(q)-.3); if(an<-1.5708||an>2.9) hook=1.;
