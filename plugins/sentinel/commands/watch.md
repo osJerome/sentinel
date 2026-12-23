@@ -1,5 +1,5 @@
 ---
-description: Re-check known open holes against today's code. Read-only.
+description: Re-check known open holes against today's code, read-only.
 argument-hint: [open-items file]
 ---
 

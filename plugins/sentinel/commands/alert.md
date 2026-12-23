@@ -1,5 +1,5 @@
 ---
-description: Raise an alert: the few findings that need action now, in plain words for the owner.
+description: Raise an alert with only the findings that need action now.
 argument-hint: [PR, branch or domain]
 ---
 

@@ -1,5 +1,5 @@
 ---
-description: List Sentinel's actions, the commit hook mode and how Jev is used.
+description: List Sentinel actions, the hook mode and Jev use.
 ---
 
 Print this, then stop:

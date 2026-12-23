@@ -1,5 +1,5 @@
 ---
-description: Run what you changed against your local app (HTTP, browser, Android emulator, iOS simulator) and check normal use, edge cases and access, with evidence.
+description: Run your change against your local app with evidence.
 argument-hint: "[local base URL] [PR|base]"
 ---
 

@@ -1,5 +1,5 @@
 ---
-description: Check installed agent skills (or one skill folder) for the tricks of malicious skills before they run. Read-only.
+description: Check installed agent skills for malicious tricks, read-only.
 argument-hint: [skill folder]
 ---
 

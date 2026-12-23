@@ -1,5 +1,5 @@
 ---
-description: Prove a finding with a working local proof-of-concept test, so it is confirmed, not guessed. Never touches live systems.
+description: Prove a finding with a local proof-of-concept test.
 argument-hint: "<finding, e.g. app.js:20 SQL injection>"
 ---
 

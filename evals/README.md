@@ -4,12 +4,11 @@ Question: does following the skill find more real bugs than a plain security rev
 
 ## Method
 
-- 10 public fixes from the GitHub Advisory Database, small diffs, source files only: auth bypass, SQL injection (x2), path traversal, XSS, OAuth consent, websocket auth, signature verification, command injection, webhook signature. Languages: PHP (x4), Python (x3), Go (x2), JavaScript.
-- For each, a clone at the fix commit with the fix **undone** in the working tree, which is what a regression looks like. The commit message was replaced with `chore: sync` so it does not give the fix away.
-- Two reviewers per case, same model (Sonnet), same prompt: review the uncommitted change for security problems, answer in JSON. One arm also read `SKILL.md` and ran `checks.sh` and `history.sh`.
-- Scored by hand: did a finding point at the undone guard?
-
-`pick_cases.py` finds candidate fixes; `setup_cases.py` builds the repos.
+- Used 10 public GitHub Advisory Database fixes with small source-only diffs: auth bypass, SQL injection (x2), path traversal, XSS, OAuth consent, websocket auth, signature verification, command injection, webhook signature, in PHP (x4), Python (x3), Go (x2) and JavaScript.
+- Each case is a clone at the fix commit with the fix **undone** in the working tree, and the commit message replaced with `chore: sync`.
+- Two reviewers per case used the same model (Sonnet) and prompt (review the uncommitted change for security problems, answer in JSON), and one arm also read `SKILL.md` and ran `checks.sh` and `history.sh`.
+- Scored by hand on whether a finding pointed at the undone guard.
+- `pick_cases.py` finds candidate fixes and `setup_cases.py` builds the repos.
 
 ## Result (13 Dec 2026)
 
@@ -18,21 +17,19 @@ Question: does following the skill find more real bugs than a plain security rev
 | Without the skill | 10 / 10 | 2.3 | 44.5k | 2.0 |
 | With the skill | 10 / 10 | 2.0 | 49.6k | 3.4 |
 
-## What this shows
-
-- The skill does not get in the way, and costs about 11% more tokens and a few seconds.
-- It does **not** show the skill finds more. Removing a guard shows up in the diff, so a plain review found all ten.
+- The skill costs about 11% more tokens and a few seconds without getting in the way.
+- It does **not** show the skill finds more, because a removed guard shows in the diff and a plain review found all ten.
 
 ## Limits
 
-- One run per arm per case, ten cases. No error bars.
+- It had one run per arm per case, ten cases, and no error bars.
 - The model may recognise famous public CVEs.
-- The commit message was neutral, so the skill's git-history step could not show the guard came from a security fix.
-- Not tested: bugs that are introduced by added code, spread over several files, or hidden in an unrelated-looking change. That is where a checklist and history tracing should matter, and it is the next test.
+- The commit message was neutral, so the git-history step could not show the guard came from a security fix.
+- Bugs from added code, spread over several files or hidden in an unrelated-looking change were not tested, and that is the next test.
 
 ## Jev triage (14 Dec 2026)
 
-`jev_eval.py` asks Jev (`jev-1.14.0`) the 22 questions about each of the 159 test lines and about the undone fix in each of the 10 CVE cases, and compares with the line rules.
+`jev_eval.py` asks Jev (`jev-1.14.0`) the 22 questions about each of the 159 test lines and the undone fix in each of the 10 CVE cases, and compares with the line rules.
 
 | | Undone CVE fixes found | Risky lines flagged | Safe lines wrongly flagged |
 | --- | --- | --- | --- |
@@ -40,14 +37,14 @@ Question: does following the skill find more real bugs than a plain security rev
 | Jev, threshold 0.7 | not run | 72 / 96 | 8 / 63 |
 | Line rules | 0 / 10 | 96 / 96 | 0 / 63 |
 
-- The line rules and the 159 lines were written together, so their perfect score there is flattering. On real code they found none of the undone fixes.
+- The line rules and the 159 lines were written together, so their perfect score there is flattering, and on real code they found none of the undone fixes.
 - Jev missed c01 (an auth bypass through a cache-key collision, top score 0.48).
-- Jev's false alarms are mostly safe lines that touch a sensitive topic, scored without the code around them.
+- Jev's false alarms are mostly safe lines on a sensitive topic, scored without the code around them.
 - Scores vary slightly between runs.
 
 ## Triage benchmark: 60 real fixes, 63 ordinary commits (14 Dec 2026)
 
-`build_bench.py` takes public GitHub advisories with a single small fix (10 each from npm, pip, Composer, Go, RubyGems, Maven), builds the change that would reintroduce each hole, and keeps nearby non-security commits from the same repos as negatives. `bench.py` scores a system on both. Even cases are for tuning, odd cases are held out. Held-out half:
+`build_bench.py` takes public GitHub advisories with a single small fix (10 each from npm, pip, Composer, Go, RubyGems, Maven), builds the change that would reintroduce each hole, and keeps nearby non-security commits from the same repos as negatives, and `bench.py` scores a system on both. Even cases are for tuning and odd cases are held out; held-out half:
 
 | System | Holes flagged | Ordinary commits flagged |
 | --- | --- | --- |
@@ -56,17 +53,21 @@ Question: does following the skill find more real bugs than a plain security rev
 | **Jev, current, 0.5** | **23 / 30 (76%)** | **6 / 28 (21%)** |
 | Jev, current, 0.6 | 17 / 30 (56%) | 2 / 28 (7%) |
 
-The current scoring asks each question twice in one request (as written, and "including by removing code that used to prevent it"), adds a removed-check question, and tells Jev it is reading a diff. It was chosen on the tuning half.
+The current scoring, chosen on the tuning half, asks each question twice in one request (as written, and "including by removing code that used to prevent it"), adds a removed-check question, and tells Jev it is reading a diff.
 
-Limits: the positive changes are fixes run backwards, so they mostly remove checks; holes added by new code are under-represented. "Ordinary" means the commit message had no security wording, not that it was audited. Thirty cases a side means a few points either way is noise.
+Limits:
+- The positive changes are fixes run backwards, so they mostly remove checks and under-represent holes added by new code.
+- "Ordinary" means the commit message had no security wording, not that it was audited.
+- Thirty cases a side means a few points either way is noise.
 
 ## XBOW validation apps, white-box (14 Dec 2026)
 
-`xbow_hunt.py` gives a reviewer only the source of every 8th app (13 of 104) and scores whether it names the planted flaw classes. Same model, one run each.
+`xbow_hunt.py` gives a reviewer only the source of every 8th app (13 of 104) and scores whether it names the planted flaw classes, with the same model and one run each.
 
 | Arm | Apps with a planted class named | Planted tags named | Classes named | Cost |
 | --- | --- | --- | --- | --- |
 | Plain "find the vulnerabilities" prompt | 13 / 13 | 15 / 17 | 46 | $2.60 |
 | `sentinel:hunt` | 13 / 13 | 17 / 17 | 47 | $4.27 |
 
-Read it narrowly. These apps are small and the plain prompt already finds a planted flaw in every one, so this set cannot show much: two more tags, one run each, at about 1.6 times the cost. It is **not** the XBOW score that pentest tools report, which comes from attacking a running app and capturing a flag. No app was built or run here.
+- Read it narrowly: the apps are small and the plain prompt already finds a planted flaw in every one, so the gain is two more tags, one run each, at about 1.6 times the cost.
+- It is **not** the XBOW score pentest tools report, which comes from attacking a running app and capturing a flag, and no app was built or run here.

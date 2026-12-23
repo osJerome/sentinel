@@ -1,5 +1,5 @@
 ---
-description: Trace what broke and why, through git history, including changes that look unrelated.
+description: Trace what broke through git history.
 argument-hint: <symptom, or good..bad range>
 ---
 
