@@ -5,6 +5,9 @@
 - Hook before a Bash command runs a file inside a `skills/` folder: scans that skill, refuses on HIGH, warns on MEDIUM (`sentinel:mode off` turns it off). Session start scans installed skills in the background.
 - Tested on fake skills shaped like both campaign waves plus a harmless control; each HIGH rule mutation-checked. On a real machine with about 2,700 skill and plugin files: 0 HIGH, 8 MEDIUM to read.
 - Checklist row 12 now covers agent skills and plugins.
+- Less context per use: `SKILL.md` keeps the shared rules (about 3,400 tokens, was 6,200); Hunt, Verify, Prove, Outside view, History and Skills live in `modes/` and are read only when chosen. `checks.sh` shows 8 lines per row (`SENTINEL_LINES` for more) and puts rows with no match on one line; `history.sh` is shorter; hook output is capped, and a skill's MEDIUM warning is given once per session. On one real 14-file diff: `checks.sh` 24 KB to 13 KB, `history.sh` 11 KB to 5 KB.
+- Git calls no longer let a scanned repo's config run commands (fsmonitor, external diff, textconv).
+- Hunt covers all 22 rows and has a disprove pass; a failed search counts as not checked.
 
 ## 0.9.0
 - `sentinel:verify` on mobile: `mobile.sh` drives one Android emulator or iOS simulator (launch, UI text, deep links, screenshots, secret scan of the device log, build-flag audit). Physical phones and a second emulator are refused. Tried on a real emulator and simulator, which found two bugs a fake device could not (a noisy log scan, a wrong flag line); both fixed.

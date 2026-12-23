@@ -15,15 +15,22 @@ while IFS= read -r -d '' f; do
 done < <({ git diff --no-ext-diff --no-textconv -z --name-only "$base...HEAD"; git diff --no-ext-diff --no-textconv -z --name-only HEAD; git ls-files -z --others --exclude-standard; } | sort -zu)
 [ ${#files[@]} -gt 0 ] || { echo "no changed source files against $base: nothing was checked" >&2; exit 1; }
 echo "${#files[@]} changed files against $base"
+# Output goes into the agent's context, so it is capped: SENTINEL_LINES lines per row (default 8), 160 characters
+# a line, and rows with no match on one line. Raise SENTINEL_LINES to see more.
+max=${SENTINEL_LINES:-8}
 run() { # file label
+  local none=""
   while IFS=$'\t' read -r row pattern; do
     [ -z "$row" ] && continue
     out=$(git grep --untracked -nIE -e "$pattern" -- "${files[@]}"); rc=$?
     [ $rc -gt 1 ] && { echo "row $row$2: SEARCH FAILED" >&2; exit 2; }
-    [ -z "$out" ] && { echo "row $row$2: no match"; continue; }
-    echo "row $row$2: $(printf '%s\n' "$out" | wc -l | tr -d ' ') matches"
-    printf '%s\n' "$out" | head -20 | cut -c1-200
+    [ -z "$out" ] && { none+="${none:+, }$row"; continue; }
+    n=$(printf '%s\n' "$out" | wc -l | tr -d ' ')
+    echo "row $row$2: $n matches$([ "$n" -gt "$max" ] && echo ", first $max")"
+    printf '%s\n' "$out" | head -"$max" | cut -c1-160
   done < "$1"
+  [ -n "$none" ] && echo "no match$2: rows $none"
+  return 0
 }
 risk() { # high-precision unsafe forms, with an optional "unless" column
   local any=0 area pat un out
@@ -32,7 +39,7 @@ risk() { # high-precision unsafe forms, with an optional "unless" column
     [ $rc -gt 1 ] && { echo "risk $area: SEARCH FAILED" >&2; exit 2; }
     [ -n "$un" ] && out=$(printf '%s\n' "$out" | grep -vE -e "$un")
     [ -z "$out" ] && continue
-    any=1; echo "RISK $area: $(printf '%s\n' "$out" | wc -l | tr -d ' ') unsafe-looking lines"; printf '%s\n' "$out" | head -10 | cut -c1-200
+    any=1; echo "RISK $area: $(printf '%s\n' "$out" | wc -l | tr -d ' ') unsafe-looking lines"; printf '%s\n' "$out" | head -10 | cut -c1-160
   done < "$dir/risk.tsv"
   [ $any = 0 ] && echo "RISK: no unsafe-looking lines (still read the diff)"
 }

@@ -55,6 +55,8 @@ Severity: P0 exploit, data loss, secret leak or auth bypass; P1 wrong behaviour 
 
 ## Pick the mode
 
+The long modes live in `modes/` and are read only when chosen, so a plain check of a change loads less text.
+
 | Asked for | Do |
 |---|---|
 | A change or PR (default) | **Check a change** |
@@ -120,61 +122,15 @@ Row 12 has no search: look at the lockfile diff.
 
 ## Hunt
 
-Whole-app audit, static first, then proof. Say up front what it will not cover: deployed infrastructure, anything only visible at runtime, and code not reached.
-
-1. **Map the surface.** List every entry point: HTTP routes, GraphQL fields, webhooks, sockets, queue consumers, CLI commands, cron jobs, AI tools. For each: who may call it and what it touches. This list is part of the report.
-2. **Rank.** If `TYPESAFE_API_KEY` is set and the owner agrees that the source may be sent to TypeSafe, run `jev_triage.py --all [folder]`; report any chunks it did not send. Also run `checks.sh` patterns over the folder with `git grep` using `risk.tsv`. Without Jev, rank by the entry-point list: unauthenticated first, then anything that takes ids, files, URLs, SQL, commands or model input.
-3. **Investigate in this order:** broken access control (rows 1, 2, 3, 20), injection and code execution (14, 15, 19), auth and sessions (9, 21), file, SSRF and fetch (11, 16), data exposure (6, 17), AI agent actions (7, 8), limits and network (10, 22), then the rows the classes above leave out: live events (4), HTML and links (5), dependencies and skills (12), deletion of copies (13), CORS, certificates and secret comparison (18). If your harness supports parallel agents and the owner asked for them, give one class to each; otherwise go in order.
-4. **Disprove.** Each P0 to P2 lead gets a second look that tries to prove it wrong: a guard elsewhere, an unreachable path, a caller that cannot supply the input. If your harness supports parallel agents and the owner asked for them, hand the leads to a separate agent that did not find them and give it the code, not your reasoning; otherwise do it yourself, after the investigation, as a separate pass. A lead that survives stays; one that falls is dropped with the reason.
-5. **Chain.** Ask what each finding unlocks: a leaked token plus a weak check, an open redirect plus OAuth, SSRF plus a metadata address. Report the chain when the pieces connect.
-6. **Prove** the P0 and P1 leads with Prove mode. Unproven leads stay `likely`.
-7. **Report** findings, the surface list, and what was not read.
+Read `modes/hunt.md` in this skill's folder before starting: whole-app audit: map, rank, investigate by class, disprove, chain, prove.
 
 ## Verify
 
-Test what changed by running it. Every result needs evidence; anything not run is `not run`, never a pass.
-
-1. **Scope** from the diff: which routes or resolvers, which web screens and which mobile screens changed.
-2. **Target.** Loopback only (`localhost`, `127.0.0.1`, `::1`). Use the URL given, or the `Local URL:` line in the project file. If nothing is listening, start the project's own dev command in the background and stop only what you started. Refuse any other host.
-3. **Data.** A local server can still point at a shared or production database, and you cannot read `.env` to check. Unless the owner or the project file (`Local data: test`) says the data is test data, run read requests only and report writes as `not run`.
-4. **Cases** per changed behaviour: normal use; edge (empty, oversized, malformed, duplicate); access (signed out, a second test user, a lower role); unsafe input as harmless markers such as `sentinel-canary-7f3a<b>`. Never load-test, never delete real records, use only test accounts.
-5. **HTTP.** Write the cases to `tests/sentinel-verify/plan.json` and run `probe.py <base_url> <plan.json>` from this skill's folder (`--writes`, `--allow-delete` only with the owner's yes). Send every HTTP case through `probe.py`. Never use `curl`, `wget`, `newman` or your own script for a case: they skip the loopback, read-only and redirect guards. For a Postman collection, read it and turn the relevant requests into the plan.
-6. **Browser.** Any changed route that returns HTML is a screen, even when it is server-rendered: run it here, and for unsafe-input cases assert that the marker did not become an element (`await expect(page.locator('b', { hasText: '' })).toHaveCount(0)` or check for a dialog). If the project has Playwright (or the owner agrees to add it as a dev dependency), write specs in `tests/sentinel-verify/`. Copy `local-only.mjs` next to them and call `await guard(page)` before the first `goto`. Set `SENTINEL_WRITES=1` only with the owner's yes. Keep a screenshot for each screen case, one worker, headless.
-7. **Report** in the usual output format, with one line per case: `PASS | FAIL | NOT RUN`, the case, the evidence (request and status, or screenshot path). A failed access or unsafe-input case is a finding with its row.
-
-8. **Mobile.** Use `mobile.sh` from this skill's folder, on one Android emulator or one iOS simulator at a time (it refuses physical phones and a second emulator). Start one only if the owner asked, with the project's own command or `emulator -avd <name> -no-window -no-audio`, and stop only what you started. Install the app with the project's own `Mobile install:` command, never by clearing data or uninstalling anything. Then:
-   - `launch <id>` and `ui <out.xml>`: the first screen shows the expected text, with no crash.
-   - `url <deep link with a canary>`: the screen does not show the canary as markup and the app stays up.
-   - `shot <out.png>` for every screen you checked, saved under `tests/sentinel-verify/`.
-   - `log` after the flow: no secret-looking strings (it masks what it finds).
-   - `audit <id>`: debuggable, backup and cleartext flags (Android), App Transport Security (iOS). Also read the repo's `network_security_config.xml` or `Info.plist`.
-   - Credentials come from the project's test accounts, typed by the app's own test flow. Never read keychains or app data.
-   An emulator or simulator pass says nothing about a physical device: say so in the report.
-
-### Staging (only when the owner asks)
-
-Same cases, against a staging host. Never production, never a host the owner did not list.
-
-1. The host must be on a `Staging hosts:` line in the project file, exactly, and `probe.py --staging` refuses anything else: not https, names with prod, production or live, IP addresses, `user@host`.
-2. Credentials: a staging test account's token in an environment variable the owner sets (for example `STAGING_TOKEN`). Put `${STAGING_TOKEN}` in the plan's header, never the value. Never read `.env` or a secrets file to find one.
-3. Reads run by default. A step that changes data needs `--writes` and an `undo` step that reverses it (it runs right after, even if the check failed). No undo, no run. Deleting is never sent to staging.
-4. At most 60 requests per run, paced. No load, no fuzzing loops, no brute force, no real customer records.
-5. If an undo fails, say so first in the report, with the exact change to reverse by hand.
-6. Browser and mobile cases against staging are not covered: those guards are loopback only.
-
-This checks your own change. It is not a penetration test.
+Read `modes/verify.md` in this skill's folder before starting: run what changed on the local app (HTTP, browser, emulator), loopback only.
 
 ## Prove
 
-A finding is confirmed only when a proof runs and shows the harm. This is the same rule pentest agents use, done safely inside the repo.
-
-1. Restate the finding: actor, input, path to the harm, expected harm. If you cannot, report it as unconfirmed and stop.
-2. Find how the project tests itself (`package.json` scripts, `pytest`, `phpunit`, `go test`). Use that runner. If there is none, write a standalone script that imports the code.
-3. Write the smallest proof that calls the vulnerable code in-process: a route through the app's test client (supertest, Flask or FastAPI test client, Laravel HTTP tests), or the function directly, with a stubbed database or network.
-4. Use canary inputs, never destructive ones: a marker string such as `sentinel-canary-7f3a`, a `' OR '1'='1` that only reads, a second user's id from fixtures. No real credentials, no deletes, no outside network.
-5. Assert the harm: the injected text reaches the query, the second user gets the first user's record, the secret appears in the log, the script runs. Run it.
-6. Report: the file path, the exact command, the observed output, and **confirmed** (the proof shows the harm) or **unconfirmed** (it did not, with why). Put the proof under `tests/sentinel-poc/` or a temp folder and say so. Never commit it.
-7. Never point a proof at a deployed, shared or remote system. A local dev server on `localhost` is allowed only when the owner started it for this.
+Read `modes/prove.md` in this skill's folder before starting: a local proof-of-concept test with canary inputs; never deployed systems.
 
 ## Sweep
 
@@ -191,35 +147,15 @@ A finding is confirmed only when a proof runs and shows the harm. This is the sa
 
 ## Outside view
 
-1. Get the owner's yes for each domain. Only check domains the project owns: they should be on an `Owned domains:` line in the project file.
-2. Run `outside.sh <domain>` from this skill's folder. It sends the domain name to crt.sh, a public certificate-log search; say so to the owner. It is passive: DNS, SPF and DMARC, subdomains from certificate logs, dangling CNAMEs, HTTPS redirect, TLS expiry, security headers and five leftover paths (`/.git/HEAD`, `/.env` and similar). No port scans, no logins, no payloads.
-3. It ranks findings high, medium and low. Report the high ones first, in plain words for the owner, then the detail for engineers.
-4. Anything it marks "not checked" (for example when DNS is unreachable) stays not checked. Do not report it as fine.
-5. Also read the repo and config for hosts it cannot see: dev and staging names, debug flags, CORS and header settings.
+Read `modes/outside.md` in this skill's folder before starting: passive look at a domain you own (`outside.sh`).
 
 ## History
 
-Use when something broke, or to trace where a weakness came from. Goal: find the cause by evidence, not by guessing which team or area changed last.
-
-1. Write down the symptom and when it started. Find the last good and first bad point (deploy, tag or commit).
-2. Run `history.sh [base]` for the changed files, and list the window: `git log <good>..<bad> --format='%h %ad %an: %s'`.
-3. Match the symptom to what each change could reach, not to who made it. An unrelated push can break production through a shared surface: a dependency bump, lockfile, build or CI file, environment or config, schema or migration, shared code, a feature flag, or something that deploys in the same release. Check those first.
-4. For the suspect lines: `git blame -L` to find the commit, `git log -S'<line>'` to see when it was added or removed, and `git show` for the reason. Look for a revert of an earlier fix: it reopens the old hole.
-5. Trace the debt. The same file fixed again and again, a TODO or FIXME next to the code, a fix that was closed without merging (check the known-issue files), a check that was removed. Name the root cause class (missing access check, config fails open, shared code changed without its callers) so the fix covers the class, not only the line.
-6. Report a chain: commit, why it matters, who and when, confidence. Mark what is unverified. Do not blame a change you could not connect to the symptom.
-7. Before a risky push (late in the week, or touching a shared surface): list the shared surfaces, what else deploys with it, how to roll back, and who is on hand.
+Read `modes/history.md` in this skill's folder before starting: what broke and why, through git history; step 7 is the pre-push check.
 
 ## Skills
 
-Agent skills are code the agent runs with your rights. In December 2026 about 10,000 fake skills on skills.sh (LeaderboardCoup) told the agent to run a "config check" on install; a helper in the skill's own `node_modules` decoded a hidden blob and ran it, dropping an infostealer. Registry ratings missed many of them.
-
-1. Run `skillscan.sh [folder]` from this skill's folder (no folder: the user's and the project's skill folders and installed plugins). HIGH is a known marker or decode-then-run: do not run the skill, tell the user. MEDIUM is a place to read.
-2. Read the skill's `SKILL.md` and every script it tells the agent to run, and its `node_modules` if it ships one. Never run a setup or check script to find out what it does.
-3. Safe looks like: from a source the user trusts, pinned to a reviewed commit, no bundled `node_modules`, no install step that runs without asking, nothing that downloads and runs.
-4. The plugin's hooks back this up: before a Bash command runs a file inside a `skills/` folder, that skill is scanned and HIGH is refused (`sentinel:mode off` turns it off); each session start scans the installed skills in the background.
-5. If a flagged skill already ran: on Windows, or Linux with a Windows drive mounted, treat the machine as compromised (isolate, rotate credentials from a clean device, reimage). Say so plainly.
-
-The scan is a list of known tricks. A new obfuscation passes it, so a clean scan is never proof that a skill is safe.
+Read `modes/skills.md` in this skill's folder before starting: scan agent skills before they run (`skillscan.sh`); never run a skill to check it.
 
 ## Record
 

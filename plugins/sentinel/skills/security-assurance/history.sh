@@ -18,18 +18,18 @@ for f in "${files[@]}"; do
     *migration*|*schema*|*.sql|*/seeders/*) echo "database or schema: $f";;
     */shared/*|*/common/*|*/lib/*|lib/*|packages/*|*/utils/*|*/middleware/*|*/providers/*) echo "shared code: $f";;
   esac
-done | sort | uniq | head -40
+done | sort | uniq | head -20
 echo; echo "== Per file (last $days days): commits, recent security or revert commits, open debt notes"
 n=0; for f in "${files[@]}"; do
-  n=$((n+1)); [ $n -gt 30 ] && { echo "(only the first 30 files shown)"; break; }
+  n=$((n+1)); [ $n -gt 20 ] && { echo "(only the first 20 files shown)"; break; }
   git ls-files --error-unmatch -- "$f" >/dev/null 2>&1 || { echo "-- $f (new file)"; continue; }
   c=$(git log --since="$days days ago" --oneline -- "$f" | wc -l | tr -d ' ')
   echo "-- $f: $c commits"
-  git log -i -E --grep='security|auth|guard|polic(y|ies)|permission|sanitiz|cve|hotfix|revert|rollback' -3 --format='   %h %ad %an: %s' --date=short -- "$f" | cut -c1-150
-  git grep -nIE 'TODO|FIXME|HACK|XXX|ponytail:' -- "$f" 2>/dev/null | head -3 | cut -c1-150 | sed 's/^/   debt: /'
+  git log -i -E --grep='security|auth|guard|polic(y|ies)|permission|sanitiz|cve|hotfix|revert|rollback' -3 --format='   %h %ad %an: %s' --date=short -- "$f" | cut -c1-120
+  git grep -nIE 'TODO|FIXME|HACK|XXX|ponytail:' -- "$f" 2>/dev/null | head -2 | cut -c1-120 | sed 's/^/   debt: /'
 done
 echo; echo "== Reverts in the last $days days"
 git log "$base" --since="$days days ago" -i -E --grep='^revert|rollback' --format='%h %ad %an: %s' --date=short | head -10 | cut -c1-150
 echo; echo "== Merged to $base in the last 7 days (candidates if something broke)"
-git log "$base" --since='7 days ago' --format='%h %ad %an: %s' --date=short | head -15 | cut -c1-150
+git log "$base" --since='7 days ago' --format='%h %ad %an: %s' --date=short | head -10 | cut -c1-120
 exit 0
