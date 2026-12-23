@@ -17,6 +17,7 @@ Sentinel actions
   /sentinel:verify [url]       run what you changed on your local app (HTTP, browser, emulator)
   /sentinel:prove <finding>    prove a finding with a local proof-of-concept test
   /sentinel:secure <finding>   fix one confirmed finding, test first, no commit
+  /sentinel:skills [folder]    check installed skills before they run
   /sentinel:mode [off|warn|block]  commit hook strictness (default warn)
   /sentinel:help               this list
 

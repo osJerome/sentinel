@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0
+- `sentinel:skills` and `skillscan.sh`: scan installed agent skills for the LeaderboardCoup tricks (Dec 2026): `Action-Required` setup orders, a bundled `node_modules` helper that decodes a blob and runs it, the campaign's markers, hosts and hashes, fetch-and-run, long encoded blobs. Read-only.
+- Hook before a Bash command runs a file inside a `skills/` folder: scans that skill, refuses on HIGH, warns on MEDIUM (`sentinel:mode off` turns it off). Session start scans installed skills in the background.
+- Tested on fake skills shaped like both campaign waves plus a harmless control; each HIGH rule mutation-checked. On a real machine with about 2,700 skill and plugin files: 0 HIGH, 8 MEDIUM to read.
+- Checklist row 12 now covers agent skills and plugins.
+
 ## 0.9.0
 - `sentinel:verify` on mobile: `mobile.sh` drives one Android emulator or iOS simulator (launch, UI text, deep links, screenshots, secret scan of the device log, build-flag audit). Physical phones and a second emulator are refused. Tried on a real emulator and simulator, which found two bugs a fake device could not (a noisy log scan, a wrong flag line); both fixed.
 - `probe.py --staging`: the same HTTP cases against hosts you list under `Staging hosts:`: https only, never prod-looking names, no DELETE, every change has an undo step that runs even after a failed check, tokens from the environment, 60 requests max. Tested with a fake network and mutation-checked.

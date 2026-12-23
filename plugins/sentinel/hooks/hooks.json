@@ -1,10 +1,39 @@
 {
-  "description": "Sentinel: ask Jev the 22 checklist questions about staged or pushed changes before git commit, git push or gh pr create",
+  "description": "Sentinel: ask Jev the 22 checklist questions before git commit, git push or gh pr create; scan a skill before its code runs; scan installed skills at session start",
   "hooks": {
     "PreToolUse": [
       {
         "matcher": "Bash",
-        "hooks": [{ "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/jev-guard.sh", "timeout": 30 }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/jev-guard.sh",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/skill-guard.sh",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/skill-scan-session.sh",
+            "timeout": 120,
+            "async": true,
+            "asyncRewake": true
+          }
+        ]
       }
     ]
   }

@@ -24,6 +24,7 @@ Site: https://osjerome.github.io/sentinel/
 | `sentinel:verify` | Run what you changed against your local app over HTTP and in a browser: normal use, edge cases, access and unsafe input, with evidence. Mobile screens run on one Android emulator or iOS simulator (`mobile.sh`: launch, UI text, deep links, screenshots, log secret scan, build-flag audit). Loopback only; reads only unless you confirm test data; physical phones are refused. With `probe.py --staging`, the same HTTP cases can run against a staging host you list: https only, never prod-looking names, no deletes, every change has an undo step. |
 | `sentinel:prove` | Prove a finding with a local proof-of-concept test, using canary inputs; a finding is `confirmed` only when the proof shows the harm. Never touches deployed systems. |
 | `sentinel:secure` | Fix one confirmed finding, test first, never commits (the only action that edits) |
+| `sentinel:skills` | Check installed agent skills before they run: known malicious-skill markers, decode-then-run helpers, fetch-and-run, setup scripts the agent is told to run without asking. A hook refuses to run code from a skill with a HIGH finding. |
 | `sentinel:mode` | Set the commit hook to `off`, `warn` (default) or `block` for this repo |
 | `sentinel:help` | List the actions |
 
