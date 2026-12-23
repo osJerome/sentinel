@@ -7,7 +7,8 @@ git() { command git -c core.fsmonitor=false -c core.hooksPath=/dev/null -c core.
 hook_field() {
   local v
   v=$(printf '%s' "${hook_in:-}" | tr '\n' ' ' | sed -nE "s/.*\"$1\"[[:space:]]*:[[:space:]]*\"(([^\"\\\\]|\\\\.)*)\".*/\\1/p")
-  v=${v//\\n/$'\n'}; v=${v//\\t/ }; v=${v//\\\"/\"}; v=${v//\\\//\/}; v=${v//\\\\/\\}
+  # Escaped backslashes go first through a placeholder, so C:\\tmp is not read as a tab.
+  v=${v//\\\\/$'\001'}; v=${v//\\n/$'\n'}; v=${v//\\t/ }; v=${v//\\\"/\"}; v=${v//\\\//\/}; v=${v//$'\001'/\\}
   printf '%s' "$v"
 }
 

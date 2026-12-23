@@ -71,6 +71,9 @@ hs() { printf '{"tool_input":{"command":"node %s/run.js"},"cwd":"%s","session_id
 a=$(hs test-$$); b=$(hs test-$$); grep -q 'additionalContext' <<<"$a" && [ -z "$b" ] && ck ok || ck no "MEDIUM not warned exactly once per session: [$a] [$b]"
 rm -f "${TMPDIR:-/tmp}/sentinel-skill-warned-test-$$"; rm -rf "$m"
 out=$(hk "ls -la"); [ -z "$out" ] && ck ok || ck no "hook spoke on an unrelated command: $out"
+# JSON unescaping keeps Windows paths whole (an escaped \tmp is not a tab, \new is not a newline).
+got=$(. "$root/plugins/sentinel/skills/security-assurance/lib.sh"; hook_in='{"tool_input":{"command":"node C:\\T\\tmp\\new\\a.mjs \"q\""}}'; hook_field command)
+[ "$got" = 'node C:\T\tmp\new\a.mjs "q"' ] && ck ok || ck no "hook_field mangled a Windows path: $got"
 # the hook's JSON must parse (it is built in bash, no Python in the hook)
 hk "node $w/scripts/check-tsconfig.mjs" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["hookSpecificOutput"]["permissionDecision"]=="deny"' \
   && ck ok || ck no "deny output is not valid JSON"
