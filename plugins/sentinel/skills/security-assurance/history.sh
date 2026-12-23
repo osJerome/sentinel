@@ -2,10 +2,12 @@
 # What the git history says about the changed files, and which shared surfaces the change touches. Read only.
 # Usage: history.sh [base] [days]   (default: remote default branch, 90 days)
 set -uo pipefail
+# The repo is data: a planted .git/config must not run commands on our read-only calls.
+git() { command git -c core.fsmonitor=false -c core.hooksPath=/dev/null -c core.pager=cat -c diff.external= --no-pager "$@"; }
 cd "$(git rev-parse --show-toplevel)" || exit 2
 base=${1:-$(git symbolic-ref -q --short refs/remotes/origin/HEAD || echo origin/main)}; days=${2:-90}
 git rev-parse -q --verify "$base" >/dev/null || { echo "unknown base: $base" >&2; exit 2; }
-files=(); while IFS= read -r -d '' f; do [[ -f $f && ! $f =~ (^|/)(build|dist|node_modules|\.gradle|\.next|vendor|coverage)/ ]] && files+=("$f"); done < <({ git diff -z --name-only "$base...HEAD"; git diff -z --name-only HEAD; git ls-files -z --others --exclude-standard; } | sort -zu)
+files=(); while IFS= read -r -d '' f; do [[ -f $f && ! $f =~ (^|/)(build|dist|node_modules|\.gradle|\.next|vendor|coverage)/ ]] && files+=("$f"); done < <({ git diff --no-ext-diff --no-textconv -z --name-only "$base...HEAD"; git diff --no-ext-diff --no-textconv -z --name-only HEAD; git ls-files -z --others --exclude-standard; } | sort -zu)
 [ ${#files[@]} -gt 0 ] || { echo "no changed files against $base: nothing was checked" >&2; exit 1; }
 echo "== Shared surfaces touched (a change that looks unrelated can still break production through these)"
 for f in "${files[@]}"; do

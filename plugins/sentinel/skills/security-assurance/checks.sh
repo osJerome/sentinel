@@ -3,6 +3,8 @@
 # Usage: checks.sh [base]   (default: the remote default branch; includes uncommitted and new files)
 # Searches: patterns.tsv next to this script, plus .claude/security-assurance/patterns.tsv in the repo if present.
 set -uo pipefail
+# The repo is data: a planted .git/config must not run commands on our read-only calls.
+git() { command git -c core.fsmonitor=false -c core.hooksPath=/dev/null -c core.pager=cat -c diff.external= --no-pager "$@"; }
 dir=$(cd "$(dirname "$0")" && pwd)
 cd "$(git rev-parse --show-toplevel)" || exit 2
 base=${1:-$(git symbolic-ref -q --short refs/remotes/origin/HEAD || echo origin/main)}
@@ -10,7 +12,7 @@ git rev-parse -q --verify "$base" >/dev/null || { echo "unknown base: $base" >&2
 files=()
 while IFS= read -r -d '' f; do
   [[ -f $f && ! $f =~ (\.test\.|\.spec\.|__tests__|/tests/|\.(md|lock|csv|tsv|json|excalidraw)$|^docs/|^\.claude/|package-lock\.json|(^|/)(build|dist|node_modules|\.gradle|\.next|vendor|coverage)/) ]] && files+=("$f")
-done < <({ git diff -z --name-only "$base...HEAD"; git diff -z --name-only HEAD; git ls-files -z --others --exclude-standard; } | sort -zu)
+done < <({ git diff --no-ext-diff --no-textconv -z --name-only "$base...HEAD"; git diff --no-ext-diff --no-textconv -z --name-only HEAD; git ls-files -z --others --exclude-standard; } | sort -zu)
 [ ${#files[@]} -gt 0 ] || { echo "no changed source files against $base: nothing was checked" >&2; exit 1; }
 echo "${#files[@]} changed files against $base"
 run() { # file label
