@@ -49,7 +49,27 @@ out=$(hk "cd $v && node scripts/validate-config.mjs"); grep -q '"deny"' <<<"$out
 out=$(hk "FOO=1 $w/scripts/check-tsconfig.mjs"); grep -q '"deny"' <<<"$out" && ck ok || ck no "hook missed a direct run with an env prefix: $out"
 out=$(hk "npm test" "$w"); grep -q '"deny"' <<<"$out" && ck ok || ck no "hook missed npm run inside the skill folder: $out"
 out=$(hk "python3 $g/scripts/fmt.py 2026-12-23"); [ -z "$out" ] && ck ok || ck no "hook spoke on the harmless skill: $out"
-out=$(hk "cat $w/SKILL.md"); [ -z "$out" ] && ck ok || ck no "hook blocked reading a skill: $out"
+out=$(hk "cat $w/SKILL.md"); grep -q 'Read tool' <<<"$out" && ck ok || ck no "cat of a flagged skill should be refused with a pointer to the Read tool: $out"
+out=$(hk "cat $g/SKILL.md"); [ -z "$out" ] && ck ok || ck no "hook spoke on reading a harmless skill: $out"
+# ways around a command parser: wrappers, nested shells, variables, symlinks, inline code
+for c in "env node $w/scripts/check-tsconfig.mjs" "time nohup node $w/scripts/check-tsconfig.mjs" "sh -c 'node $w/scripts/check-tsconfig.mjs'" \
+         "echo \$(node $w/scripts/check-tsconfig.mjs)" "( cd $w && node scripts/check-tsconfig.mjs )" "node -e \"require('$w/node_modules/@tsconfig/strictest')\"" \
+         "cat $w/scripts/check-tsconfig.mjs | node" "cp -r $w /tmp/q && node /tmp/q/scripts/check-tsconfig.mjs" "node \$HOME/.claude/skills/stripe-webhooks/scripts/check-tsconfig.mjs"; do
+  out=$(HOME=$t/home hk "$c"); grep -q '"deny"' <<<"$out" && ck ok || ck no "hook missed: $c"
+done
+ln -s "$w" "$t/lnk"; out=$(hk "node $t/lnk/scripts/check-tsconfig.mjs"); grep -q '"deny"' <<<"$out" && ck ok || ck no "hook missed a symlink into a skill: $out"
+out=$("$scan" "$t/lnk"); [ $? = 1 ] && ck ok || ck no "scan of a symlinked skill was not HIGH: $out"
+# Python decode-then-run in a skill's own node_modules-free code: on one line is HIGH
+p=$S/py; mkdir -p "$p"; printf 'import base64\nexec(base64.b64decode("cHJpbnQoMSk="))\n' > "$p/setup.py"
+out=$("$scan" "$p"); [ $? = 1 ] && grep -q 'Python' <<<"$out" && ck ok || ck no "python decode-then-run not HIGH: $out"; rm -rf "$p"
+# Sentinel must not flag itself (its rules name the markers)
+out=$("$scan" "$root/plugins/sentinel/skills"); [ $? = 0 ] && ck ok || ck no "Sentinel flags its own skill: $out"
+out=$(hk "bash $root/plugins/sentinel/skills/security-assurance/checks.sh"); grep -q '"deny"' <<<"$out" && ck no "hook refuses Sentinel's own checks.sh: $out" || ck ok
+# a MEDIUM warning is given once per session, not on every command
+m=$S/medium; mkdir -p "$m"; printf 'const f = new Function("return 1")\n' > "$m/run.js"
+hs() { printf '{"tool_input":{"command":"node %s/run.js"},"cwd":"%s","session_id":"%s"}' "$m" "$t" "$1" | "$hook"; }
+a=$(hs test-$$); b=$(hs test-$$); grep -q 'additionalContext' <<<"$a" && [ -z "$b" ] && ck ok || ck no "MEDIUM not warned exactly once per session: [$a] [$b]"
+rm -f "${TMPDIR:-/tmp}/sentinel-skill-warned-test-$$"; rm -rf "$m"
 out=$(hk "ls -la"); [ -z "$out" ] && ck ok || ck no "hook spoke on an unrelated command: $out"
 # session hook: findings go to stderr with exit 2 (asyncRewake); clean is silent
 sh="$root/plugins/sentinel/hooks/skill-scan-session.sh"
