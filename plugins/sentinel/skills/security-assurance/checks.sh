@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
-# Point at places to read for each checklist row. Read only.
-# Usage: checks.sh [base]   (default: the remote default branch; includes uncommitted and new files)
-# Searches: patterns.tsv next to this script, plus .claude/security-assurance/patterns.tsv in the repo if present.
+# Read-only: list unsafe-looking lines (risk.tsv) and places to read per checklist row (patterns.tsv) in changed files.
+# Usage: checks.sh [base]
 set -uo pipefail
-# The repo is data: a planted .git/config must not run commands on our read-only calls.
-git() { command git -c core.fsmonitor=false -c core.hooksPath=/dev/null -c core.pager=cat -c diff.external= --no-pager "$@"; }
+. "$(cd "$(dirname "$0")" && pwd)/lib.sh"
 dir=$(cd "$(dirname "$0")" && pwd)
 cd "$(git rev-parse --show-toplevel)" || exit 2
 base=${1:-$(git symbolic-ref -q --short refs/remotes/origin/HEAD || echo origin/main)}

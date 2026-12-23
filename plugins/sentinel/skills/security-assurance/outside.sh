@@ -1,12 +1,6 @@
 #!/usr/bin/env bash
-# What a stranger can see about a domain you own. Passive and read-only: DNS, mail records,
-# certificate-log subdomains, dangling CNAMEs, TLS expiry, security headers and a few debug paths.
-# No port scans, no logins, no payloads. The domain name is sent to crt.sh, a public certificate-log search.
-#
-# Usage: outside.sh <domain> [--i-own-this]
-#        outside.sh --headers-from <file>     (offline header check, used by the tests)
-# The domain must be listed on an "Owned domains:" line in .claude/security-assurance/project.md,
-# or you must pass --i-own-this. Check only what you own or are allowed to test.
+# Passive look at a domain you own (DNS, mail records, crt.sh subdomains, TLS, headers, debug paths); no scans, logins or payloads.
+# Usage: outside.sh <domain> [--i-own-this] | --headers-from <file>   (the domain must be on an "Owned domains:" line in the project file)
 set -uo pipefail
 
 findings=()

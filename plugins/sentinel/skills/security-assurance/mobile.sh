@@ -1,14 +1,6 @@
 #!/usr/bin/env bash
-# Drive an Android emulator or an iOS simulator for sentinel:verify. Emulators and simulators only: a physical
-# phone is refused. Evidence only; it never installs, uninstalls, clears data or taps anything destructive.
-#
-#   mobile.sh devices
-#   mobile.sh android shot <out.png> | ui <out.xml> | launch <package> | url <https-or-app-url> | log | audit <package>
-#   mobile.sh ios     shot <out.png> | launch <bundle id> | url <url> | log | audit <bundle id>
-#
-# `log` prints secret-looking strings found in the recent device log, masked.
-# `audit` reports build flags that matter for security (debuggable, backup, cleartext traffic, ATS exceptions).
-# Exit 2: refused or could not run. Not a pass: say "not run".
+# Evidence from one Android emulator or iOS simulator for sentinel:verify; physical phones refused, nothing destructive; exit 2 means not run.
+# Usage: mobile.sh devices | android shot|ui|launch|url|log|audit ... | ios shot|launch|url|log|audit ...
 set -uo pipefail
 ADB=${ADB:-$(command -v adb || echo "$HOME/Library/Android/sdk/platform-tools/adb")}
 SECRET='(AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|xox[abpr]-[A-Za-z0-9-]{10,}|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|[Bb]earer [A-Za-z0-9._~+/=-]{20,}|(password|passwd|secret|api_?key|access_?token|refresh_?token|id_?token|client_?secret)"?[=:] ?"?[A-Za-z0-9._~+/=!@#$%^&*-]{8,})'

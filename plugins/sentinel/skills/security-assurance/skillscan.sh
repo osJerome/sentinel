@@ -1,13 +1,6 @@
 #!/usr/bin/env bash
-# Scan installed agent skills for the tricks of malicious ones (LeaderboardCoup, Dec 2026): a setup script the
-# agent is told to run without asking, a bundled node_modules helper that decodes a hidden blob and runs it,
-# fetch-and-run, and known indicators. Read-only: nothing is run, nothing is sent anywhere, nothing is deleted.
-#
-# Usage: skillscan.sh [--quiet] [dir ...]
-#   no dir: ~/.claude/skills, ~/.agents/skills, ~/.cursor/skills, ~/.claude/plugins/cache and the same folders here.
-#   --quiet prints nothing when clean (used by the hooks).
-# Exit: 1 if any HIGH finding, else 0. A match is a place to read. No match is not proof a skill is safe:
-# a new obfuscation beats any list. Read what a skill will run before the agent runs it.
+# Read-only scan of agent skills for malicious-skill tricks; exit 1 on HIGH, 2 when it could not check, and clean is never proof.
+# Usage: skillscan.sh [--quiet] [dir ...]   (no dir: the user's and this project's skill folders and installed plugins)
 set -uo pipefail
 export LC_ALL=C
 
