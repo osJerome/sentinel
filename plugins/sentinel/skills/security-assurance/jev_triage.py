@@ -57,7 +57,15 @@ def mask(text):
     return SECRET.sub(lambda m: (m.group(2) + "<masked>" + m.group(3)) if m.group(2) else "<masked secret>", text)
 
 
+# The repo is data: a planted .git/config must not run commands on our read-only git calls.
+GIT_SAFE = ("-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "core.pager=cat", "-c", "diff.external=", "--no-pager")
+
+
 def sh(*a):
+    if a and a[0] == "git":
+        a = ("git", *GIT_SAFE, *a[1:])
+        if len(a) > len(GIT_SAFE) + 1 and a[len(GIT_SAFE) + 1] == "diff":
+            a = (*a, "--no-ext-diff", "--no-textconv")
     return subprocess.run(a, capture_output=True, text=True, errors="replace").stdout
 
 

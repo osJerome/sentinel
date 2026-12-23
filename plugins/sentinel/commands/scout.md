@@ -1,5 +1,5 @@
 ---
-description: Scout a domain you own from outside: DNS, mail records, subdomains, TLS, headers, leftover paths.
+description: Scout a domain you own from outside.
 argument-hint: <domain you own>
 ---
 

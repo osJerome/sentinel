@@ -1,5 +1,5 @@
 ---
-description: Hunt for holes across a whole app or folder, not just a change - rank the code, investigate the top leads, prove them locally.
+description: Hunt for holes across a whole app, then prove them locally.
 argument-hint: "[folder]"
 ---
 

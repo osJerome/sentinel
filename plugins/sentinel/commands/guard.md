@@ -1,5 +1,5 @@
 ---
-description: Guard a risky push: blast radius, what deploys with it, rollback, before it goes out.
+description: Check blast radius and rollback before a risky push.
 argument-hint: [branch or base]
 ---
 

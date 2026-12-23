@@ -1,5 +1,5 @@
 ---
-description: Sweep one area of the code for security problems. Read-only.
+description: Sweep one area of the code for security problems, read-only.
 argument-hint: <area, e.g. billing or auth>
 ---
 

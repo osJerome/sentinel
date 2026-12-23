@@ -1,5 +1,5 @@
 ---
-description: Spot problems in a change: run the 22-question check on a diff or PR. Read-only.
+description: Run the 22-question check on a diff or PR, read-only.
 argument-hint: [PR number, branch or base]
 ---
 
