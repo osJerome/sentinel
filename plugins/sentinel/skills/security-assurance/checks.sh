@@ -17,7 +17,7 @@ done < <({ git diff --no-ext-diff --no-textconv -z --name-only "$base...HEAD"; g
 echo "${#files[@]} changed files against $base"
 # Output goes into the agent's context, so it is capped: SENTINEL_LINES lines per row (default 8), 160 characters
 # a line, and rows with no match on one line. Raise SENTINEL_LINES to see more.
-max=${SENTINEL_LINES:-8}
+max=${SENTINEL_LINES:-8}; [[ $max =~ ^[0-9]+$ ]] || max=8
 run() { # file label
   local none=""
   while IFS=$'\t' read -r row pattern; do

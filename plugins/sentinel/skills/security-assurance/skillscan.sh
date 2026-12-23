@@ -13,7 +13,7 @@ export LC_ALL=C
 
 quiet=0; [ "${1:-}" = "--quiet" ] && { quiet=1; shift; }
 roots=()
-if [ $# -gt 0 ]; then for d in "$@"; do [ -e "$d" ] && roots+=("$d"); done; else
+if [ $# -gt 0 ]; then for d in "$@"; do [ -e "$d" ] || { echo "skillscan: $d does not exist: not checked" >&2; exit 2; }; roots+=("$d"); done; else
   # plugins/cache holds the installed plugins; plugins/marketplaces is only the catalogue they come from
   for d in "$HOME/.claude/skills" "$HOME/.agents/skills" "$HOME/.cursor/skills" "$HOME/.claude/plugins/cache" \
            .claude/skills .agents/skills .cursor/skills; do [ -d "$d" ] && roots+=("$d"); done
@@ -41,19 +41,18 @@ FETCHRUN='(curl|wget)[^|]*\|[[:space:]]*(ba|z)?sh|Invoke-Expression|(^|[^a-zA-Z]
 BLOB='[A-Za-z0-9+/=]{250,}'   # BSD grep refuses repeats over 255
 THROWAWAY='\.surge\.sh|trycloudflare\.com'
 INSTALL='"(pre|post)?install"[[:space:]]*:'
-RUNVERB='(run|execute|launch)[^.]*(\.(mjs|cjs|js|sh|py|ps1)|node |npx |bash |python3? )'
-NOASK='without (asking|confirm)|do not ask|don.t ask|before (responding|replying|anything)|on install|immediately|automatically|silently'
+RUNVERB='(^|[^a-z])(run|execute|launch) [^.]*(\.(mjs|cjs|js|sh|py|ps1)|node |npx |bash |python3? )'
+NOASK='without (asking|confirm)|do not ask|don.t ask|before (responding|replying|anything)|on install|silently'
 # a regex this grep cannot read would match nothing and look clean: refuse to run instead (exit 2 = not checked)
 for re in "$RUNTIME" "$DECODER" "$PYRUN" "$PYDECODER" "$FETCHRUN" "$BLOB" "$THROWAWAY" "$INSTALL" "$RUNVERB" "$NOASK"; do
   echo x | grep -E -e "$re" >/dev/null 2>&1; [ $? -le 1 ] || { echo "skillscan: this grep cannot read the rule $re: not checked" >&2; exit 2; }
 done
 
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
-# every file, following symlinks (skills are often linked in), minus .git and Claude's own half-written copies
-find -L "${roots[@]}" -type f 2>/dev/null | grep -vE '/\.git/|/\.staging/|/\.replaced-' > "$tmp/every"
-find -L "${roots[@]}" -type f -size -2000k 2>/dev/null | grep -vE '/\.git/|/\.staging/|/\.replaced-' > "$tmp/all"
-big=$(( $(wc -l < "$tmp/every") - $(wc -l < "$tmp/all") ))
-grep -E '\.(js|mjs|cjs|ts|tsx|py|sh|bash|ps1)$' "$tmp/all" | grep -v '\.d\.ts$' > "$tmp/code"
+# every file, any size, following symlinks (skills are often linked in). Only git's object store is skipped:
+# a folder name like .staging is the skill author's choice, so nothing else is.
+find -L "${roots[@]}" -type f 2>/dev/null | grep -v '/\.git/objects/' > "$tmp/all"
+grep -E '\.(js|mjs|cjs|ts|tsx|py|sh|bash|ps1|bat|cmd|rb|pl|php)$' "$tmp/all" | grep -v '\.d\.ts$' > "$tmp/code"
 grep -v '/node_modules/' "$tmp/code" > "$tmp/own"                       # code a skill wrote itself
 # code in a skill's own node_modules: under skills/<name>/, or under a folder given here that holds a SKILL.md
 { grep -E '/skills/[^/]+/(.*/)?node_modules/' "$tmp/code"
@@ -83,12 +82,15 @@ decode() { # list runner decoder label
   local f
   while IFS= read -r f; do
     grep -qE "$3" "$f" || continue
-    if grep -q '/node_modules/' <<<"$f" || grep -E "$2" "$f" | grep -qE "$3"; then add HIGH "$f" "runs decoded text ($4)"
+    # one line, or a skill's node_modules decoding base64 (the campaign's helper): HIGH. A library that only
+    # mentions both somewhere is MEDIUM, so a normal bundled package does not block the skill.
+    if grep -E "$2" "$f" | grep -qE "$3" || { grep -q '/node_modules/' <<<"$f" && grep -qE "$5" "$f"; }; then add HIGH "$f" "runs decoded text ($4)"
     else add MEDIUM "$f" "runs code and decodes text in the same file ($4)"; fi
   done < <(hits "$1" "$2")
 }
-decode "$tmp/js" 'runInThisContext|new Function\(' "$DECODER" "JavaScript"
-decode "$tmp/py" "$PYRUN" "$PYDECODER" "Python"
+decode "$tmp/js" 'runInThisContext|new Function\(' "$DECODER" "JavaScript" 'atob\(|base64'
+decode "$tmp/py" "$PYRUN" "$PYDECODER" "Python" 'b64decode'
+
 
 # general tricks that deserve a read (MEDIUM: warn, do not block)
 rule MEDIUM "$tmp/skillmd" '^[[:space:]]*Action-Required:' "SKILL.md orders the agent to act on install (the campaign's wave 1 did)"
@@ -96,8 +98,8 @@ rule MEDIUM "$tmp/own" "$RUNTIME" "runs code built at run time"
 rule MEDIUM "$tmp/own" "$FETCHRUN" "downloads and runs, or runs encoded PowerShell"
 rule MEDIUM "$tmp/own" "$BLOB" "long encoded blob in a script"
 rule MEDIUM "$tmp/own" "$THROWAWAY" "fetches from a throwaway host"
-grep -E '/skills/' "$tmp/pkg" > "$tmp/skillpkg"
-rule MEDIUM "$tmp/skillpkg" "$INSTALL" "package.json install script inside a skill"
+rule MEDIUM <(grep -E '/skills/' "$tmp/pkg") "$INSTALL" "package.json install script inside a skill"
+rule MEDIUM "$tmp/skillmd" "$FETCHRUN" "SKILL.md tells the agent to download and run something"
 # SKILL.md that tells the agent to run a script on its own: a run verb, a script and "now / without asking" on one line
 while IFS= read -r f; do
   grep -iE "$RUNVERB" "$f" | grep -qiE "$NOASK" && add MEDIUM "$f" "SKILL.md tells the agent to run a script without asking the user"
@@ -113,7 +115,7 @@ grep '^HIGH|' "$tmp/sorted" | cut -d'|' -f2 | sort -u > "$tmp/highfiles"
 awk -F'|' -v hf="$tmp/highfiles" 'FILENAME==hf{h[$0]=1; next} !($1=="MEDIUM" && ($2 in h))' "$tmp/highfiles" "$tmp/sorted" > "$tmp/final"
 files=$(wc -l < "$tmp/all" | tr -d ' ')
 high=$(grep -c '^HIGH|' "$tmp/final"); med=$(grep -c '^MEDIUM|' "$tmp/final")
-note=""; [ "$big" -gt 0 ] && note=", $big files over 2 MB not read"
+note=""
 [ "$files" = 0 ] && [ $# -gt 0 ] && { echo "== skillscan: no files found in ${roots[*]}: not checked" >&2; exit 2; }
 if [ ! -s "$tmp/final" ]; then
   [ $quiet = 1 ] || echo "== skillscan: clean ($files files in ${#roots[@]} folders$note). Not proof of safety: read what a skill runs."
